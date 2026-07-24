@@ -285,6 +285,25 @@ async def health() -> Dict[str, Any]:
     }
 
 
+@app.get("/heartbeat", tags=["health"])
+async def heartbeat() -> Dict[str, Any]:
+    """
+    Ultra-lightweight keepalive endpoint.
+
+    Designed for:
+      - External ping services (cron-job.org, UptimeRobot) to prevent
+        Render free-tier suspension.
+      - Frontend heartbeat while the user has a page open.
+
+    Returns HTTP 200 with no DB queries or heavy computation.
+    """
+    return {
+        "ok": True,
+        "uptime_seconds": _uptime_seconds(),
+        "startup_done": _startup_done,
+    }
+
+
 @app.get("/api/status", tags=["status"])
 async def api_status() -> Dict[str, Any]:
     """

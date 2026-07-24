@@ -100,7 +100,7 @@ Render sets `PORT` automatically. No manual configuration required.
 ### Persistent disk
 
 `render.yaml` mounts a 1 GB disk at the project root so `primus.db`
-(SQLite database) and log files survive deploys and restarts.
+(SQLite database), `.secrets.env`, and log files survive deploys and restarts.
 
 ### Health checks
 
@@ -125,6 +125,50 @@ restart is not available; paid plan supports zero-downtime deploys).
 ### Environment variable changes
 
 Any change to environment variables triggers an automatic redeploy.
+
+---
+
+## Keepalive / Preventing Sleep (Render Free Tier)
+
+**Important:** Render free tier suspends the entire process after ~15 minutes
+of **no inbound HTTP requests**. When suspended, **every** asyncio task,
+thread, and timer inside the process freezes — including the in-process
+`trigger.py` keepalive loop. That loop cannot wake the service.
+
+What `trigger.py` **does** provide:
+  - Detects when the process woke from suspension (via monotonic clock drift)
+  - Immediately re-initializes all critical modules after wake
+  - Catches mid-run module crashes and recovers without waiting
+
+What **you must do** to prevent sleep:
+
+Set up an **external** HTTP ping that hits your service every ~10 minutes.
+Free options:
+  - [cron-job.org](https://cron-job.org) (recommended)
+  - [UptimeRobot](https://uptimerobot.com)
+  - GitHub Actions scheduled workflow
+
+#### Setup steps
+
+1. Note your Render service URL, e.g.:
+   ```
+   https://primus-backend.onrender.com/health
+   ```
+
+2. In your chosen ping service, create a new HTTP monitor / cron job:
+   - **URL:** `https://primus-backend.onrender.com/heartbeat`
+   - **Interval:** every **10 minutes** (must be less than 15)
+   - **Method:** GET
+   - **Expected status:** 200
+
+3. (Optional) In Render dashboard **Environment**, add:
+   ```
+   KEEPALIVE_URL=https://primus-backend.onrender.com/heartbeat
+   ```
+   This lets the in-process trigger log the external ping results.
+
+After this, Render will see inbound requests at least every 10 minutes and
+will not suspend the service.
 
 ---
 

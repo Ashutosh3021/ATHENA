@@ -20,11 +20,11 @@ External keepalive options (free):
   - cron-job.org (recommended — 5 min interval, HTTPS)
   - UptimeRobot (5 min interval, HTTPS)
   - GitHub Actions workflow on a schedule
-  - Any external cron that GETs https://your-service.onrender.com/health
+  - Any external cron that GETs https://your-service.onrender.com/heartbeat
 
 Configuration (in Render dashboard or render.yaml envVars):
-  - KEEPALIVE_URL: full URL to ping (e.g. https://primus-backend.onrender.com/health)
-  - KEEPALIVE_INTERVAL_MINUTES: how often to ping (default 14, must be < 15)
+  - KEEPALIVE_URL: full URL to ping (e.g. https://primus-backend.onrender.com/heartbeat)
+  - KEEPALIVE_INTERVAL_SECONDS: how often the in-process loop ticks (default 60)
 """
 
 import asyncio
@@ -65,29 +65,28 @@ def _uptime_seconds() -> float:
 
 async def _ping_health(port: int) -> bool:
     """
-    GET http://127.0.0.1:{port}/health and return True if the response
+    GET http://127.0.0.1:{port}/heartbeat and return True if the response
     contains {"startup_done": true}.  Returns False on any error.
     """
-    url = f"http://127.0.0.1:{port}/health"
+    url = f"http://127.0.0.1:{port}/heartbeat"
     try:
         async with httpx.AsyncClient(timeout=PING_TIMEOUT) as client:
             resp = await client.get(url)
             if resp.status_code == 200:
                 data = resp.json()
                 startup_done = data.get("startup_done", False)
-                modules = data.get("modules", {})
                 logger.info(
-                    f"[TRIGGER] Ping OK | startup_done={startup_done} | "
-                    f"uptime={_uptime_seconds():.0f}s | modules={modules}"
+                    f"[TRIGGER] Heartbeat OK | startup_done={startup_done} | "
+                    f"uptime={_uptime_seconds():.0f}s"
                 )
                 return bool(startup_done)
             else:
                 logger.warning(
-                    f"[TRIGGER] Ping returned HTTP {resp.status_code}"
+                    f"[TRIGGER] Heartbeat returned HTTP {resp.status_code}"
                 )
                 return False
     except Exception as exc:
-        logger.warning(f"[TRIGGER] Ping failed: {exc}")
+        logger.warning(f"[TRIGGER] Heartbeat failed: {exc}")
         return False
 
 
