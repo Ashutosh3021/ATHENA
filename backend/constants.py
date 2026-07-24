@@ -2,13 +2,22 @@
 Constants for Primus backend.
 """
 
+import os
 from pathlib import Path
 
 # Version
 VERSION: int = 2
 
 # Paths
-BASE_DIR: Path = Path(__file__).parent.parent
+# DATA_DIR can be overridden via environment variable so deployments on
+# ephemeral filesystems (Render free tier, Vercel, containers without
+# persistent disk) can redirect all data to a persistent location.
+_DATA_DIR = os.getenv("DATA_DIR")
+if _DATA_DIR:
+    BASE_DIR: Path = Path(_DATA_DIR)
+else:
+    BASE_DIR: Path = Path(__file__).parent.parent
+
 BACKEND_DIR: Path = BASE_DIR / "backend"
 CONFIG_PATH: Path = BASE_DIR / "config.json"
 ENV_PATH: Path = BASE_DIR / ".env"

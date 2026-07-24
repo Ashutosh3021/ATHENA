@@ -105,18 +105,17 @@ def get_secret(secret_ref: str) -> str:
         secret_ref: Dotted reference, e.g. "provider.gemini.api_key"
 
     Returns:
-        The secret value string.
+        The secret value string (may be empty string if explicitly stored).
 
     Raises:
-        SecretNotFoundError: If not found in any store.
+        SecretNotFoundError: If the key is completely absent from all stores.
     """
     env_key = secret_ref.replace(".", "_").upper()
 
-    # Re-load files so mid-process writes by set_secret() are visible.
     _reload_secrets()
 
-    value = os.getenv(env_key)
-    if value:
+    if env_key in os.environ:
+        value = os.environ[env_key]
         register_secret(value)
         logger.info(f"Secret resolved: {secret_ref} (key={env_key})")
         return value

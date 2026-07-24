@@ -11,6 +11,7 @@ even when no secrets have been stored yet (first-time user).
 """
 
 import asyncio
+import os
 
 from backend.config import Config, load_config
 from backend.api import (
@@ -27,13 +28,14 @@ from backend.api import (
     start_desktop,
     stop_desktop,
 )
-from backend.db import init_db
+from backend.db import init_db, DB_PATH
 from backend.logger import get_errors_logger
 from backend.diagnostics import get_diagnostics_manager
 from backend.metrics import get_metrics_registry
 from backend.health import get_health_checker
 from backend.recovery import get_recovery_manager
 from backend.exceptions import ConfigNotFoundError
+from backend.constants import BASE_DIR, CONFIG_PATH, SECRETS_PATH
 
 # Register optional job types at import time (safe — no I/O, just registry writes)
 try:
@@ -83,6 +85,19 @@ async def startup_async() -> Config:
     logger.info("Initialising database…")
     await init_db()
     diag.mark_db_initialized()
+
+    # ── Persistence diagnostics ──────────────────────────────────────────────
+    data_dir = os.getenv("DATA_DIR", str(BASE_DIR))
+    logger.info(
+        f"Persistence paths | data_dir={data_dir} | "
+        f"config={CONFIG_PATH} | secrets={SECRETS_PATH} | db={DB_PATH}"
+    )
+    if not CONFIG_PATH.exists():
+        logger.warning("config.json not found — first-time deploy or data missing")
+    if not SECRETS_PATH.exists():
+        logger.warning(".secrets.env not found — secrets set via Wizard will not survive restart")
+    if not DB_PATH.exists():
+        logger.warning("primus.db not found — memory and skills will be empty")
 
     # ── Memory ────────────────────────────────────────────────────────────────
     logger.info("Initialising memory system…")

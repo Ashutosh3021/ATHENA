@@ -182,16 +182,22 @@ def initialize_memory(config: "Config | None" = None) -> None:
 def initialize_tools(config: Config) -> None:
     """Initialise tool manager (no secrets required; always RUNNING)."""
     global _tool_manager
-    _tool_manager = ToolManager({
-        "web_search": config.tools.web_search,
-        "browser": config.tools.browser,
-        "terminal": config.tools.terminal,
-        "filesystem": config.tools.terminal,
-        "python": config.tools.terminal,
-        "git": config.tools.terminal,
-        "ollama": config.tools.terminal,
-        "docker": config.tools.terminal,
-    })
+    allowed_paths = getattr(config.desktop, "allowed_paths", ["."]) if config else ["."]
+    _tool_manager = ToolManager(
+        {
+            "web_search": config.tools.web_search,
+            "browser": config.tools.browser,
+            "terminal": config.tools.terminal,
+            "filesystem": config.tools.terminal,
+            "python": config.tools.terminal,
+            "git": config.tools.terminal,
+            "ollama": config.tools.terminal,
+            "docker": config.tools.terminal,
+        },
+        {
+            "filesystem": {"allowed_paths": allowed_paths},
+        },
+    )
     _registry.set_running("tools")
     logger.info("Tool system initialised")
 

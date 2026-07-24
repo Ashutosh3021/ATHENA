@@ -1,35 +1,30 @@
 """
 backend/trigger.py — Self-healing keepalive for Primus on Render free tier.
 
-Render's free tier spins down a service after 15 minutes of inactivity.
-This module runs a background asyncio task (inside the existing FastAPI
-event loop) that:
+IMPORTANT: The in-process asyncio keepalive loop CANNOT prevent Render free-tier
+suspension.  Render free tier suspends the ENTIRE process after ~15 minutes of
+no **inbound** HTTP requests.  Once suspended, no asyncio task, thread, or
+timer inside that process can run — including this loop.
 
-  1. Pings the local /health endpoint every PING_INTERVAL seconds (840 s =
-     14 min) so Render never sees 15 consecutive idle minutes.
+What this module actually does:
+  - Acts as a FAST-RECOVERY safety net while the service is already awake.
+  - Detects when the process was suspended (via monotonic clock drift) and
+    immediately re-initializes all critical modules on the next wake tick.
+  - Catches module crashes mid-run and recovers without waiting for the next
+    external request.
 
-  2. After every ping, inspects the ModuleRegistry directly and recovers
-     any module that has fallen out of RUNNING state:
-       - router not RUNNING  → re-initialize_router()
-       - telegram not RUNNING (and not DISABLED) → stop + re-initialize + start
+To keep the service from sleeping in the first place, you MUST use an external
+ping service (see docs below or deploy instructions).
 
-  3. Detects a wake-from-sleep event: if the wall-clock gap between two
-     consecutive ticks is significantly larger than PING_INTERVAL, the
-     process was suspended (Render cold-start or OS sleep).  On detection,
-     an immediate full recovery cycle runs before the next scheduled ping.
+External keepalive options (free):
+  - cron-job.org (recommended — 5 min interval, HTTPS)
+  - UptimeRobot (5 min interval, HTTPS)
+  - GitHub Actions workflow on a schedule
+  - Any external cron that GETs https://your-service.onrender.com/health
 
-  4. Verifies health after every recovery attempt and logs the result.
-
-Design constraints
-------------------
-- Runs entirely inside the FastAPI process — no subprocess, no external cron,
-  no threading.  Uses asyncio.create_task() inside the lifespan context.
-- Uses only the existing initialize_* / start_messaging / stop_messaging
-  surface from api/__init__.py.  No duplication of init logic.
-- Never raises an unhandled exception — all errors are caught, logged, and
-  the loop continues.
-- Safe to run when config is missing (first-time deploy): the loop detects
-  that config is absent and waits quietly without attempting recovery.
+Configuration (in Render dashboard or render.yaml envVars):
+  - KEEPALIVE_URL: full URL to ping (e.g. https://primus-backend.onrender.com/health)
+  - KEEPALIVE_INTERVAL_MINUTES: how often to ping (default 14, must be < 15)
 """
 
 import asyncio

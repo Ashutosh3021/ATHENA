@@ -70,11 +70,12 @@ class ToolRegistry:
 class ToolManager:
     """Manager for executing tools."""
 
-    def __init__(self, config_tools: Dict[str, bool]):
+    def __init__(self, config_tools: Dict[str, bool], tool_configs: Optional[Dict[str, Dict[str, Any]]] = None):
         self.enabled_tools = {
             name: cls for name, cls in ToolRegistry.get_all_tools().items()
             if config_tools.get(name, False)
         }
+        self.tool_configs = tool_configs or {}
         self.instances: Dict[str, BaseTool] = {}
         logger.info(f"Tool manager initialized with tools: {list(self.enabled_tools.keys())}")
 
@@ -93,7 +94,9 @@ class ToolManager:
 
         try:
             if tool_name not in self.instances:
-                self.instances[tool_name] = self.enabled_tools[tool_name]()
+                cls = self.enabled_tools[tool_name]
+                cfg = self.tool_configs.get(tool_name, {})
+                self.instances[tool_name] = cls(**cfg)
 
             tool = self.instances[tool_name]
             return await tool.execute(**kwargs)

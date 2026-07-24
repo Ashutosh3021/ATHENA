@@ -31,6 +31,10 @@ async def init_db():
     """Initialize the database and create tables if they don't exist."""
     logger.info(f"Initializing database at {DB_PATH}")
     async with aiosqlite.connect(DB_PATH) as conn:
+        # Enable WAL mode for better concurrent access on Windows
+        await conn.execute("PRAGMA journal_mode=WAL;")
+        await conn.execute("PRAGMA synchronous=NORMAL;")
+        await conn.execute("PRAGMA busy_timeout=5000;")
         for create_stmt in ALL_TABLES:
             await conn.executescript(create_stmt)
         await conn.commit()

@@ -21,10 +21,13 @@ class TerminalTool(BaseTool):
         ToolParam("timeout", "integer", "Timeout in seconds (default 60)", required=False)
     ]
 
+    def __init__(self, **kwargs):
+        pass
+
     async def execute(self, command: str, timeout: int = 60, **kwargs) -> ToolResult:
         try:
-            proc = await asyncio.create_subprocess_shell(
-                command,
+            proc = await asyncio.create_subprocess_exec(
+                "cmd.exe", "/c", command,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE
             )
@@ -68,10 +71,35 @@ class FilesystemTool(BaseTool):
         ToolParam("content", "string", "Content for write operation", required=False)
     ]
 
+    def __init__(self, allowed_paths: Optional[List[str]] = None):
+        self.allowed_paths = [os.path.abspath(p) for p in (allowed_paths or ["."])]
+
+    def _resolve_path(self, path: str) -> str:
+        """Resolve and validate path is within allowed directories."""
+        # Normalize the path
+        path = os.path.normpath(path)
+        # Get absolute path
+        abs_path = os.path.abspath(path)
+        
+        # Check if the resolved path is within any allowed path
+        for allowed in self.allowed_paths:
+            try:
+                # Use commonpath to check if abs_path is within allowed
+                if os.path.commonpath([abs_path, allowed]) == allowed:
+                    return abs_path
+            except ValueError:
+                # commonpath raises ValueError on different drives (Windows)
+                continue
+        
+        raise PermissionError(f"Path '{path}' is outside allowed directories")
+
     async def execute(self, operation: str, path: str, content: Optional[str] = None, **kwargs) -> ToolResult:
         try:
+            # Resolve and validate path
+            safe_path = self._resolve_path(path)
+            
             if operation == "read":
-                with open(path, "r", encoding="utf-8") as f:
+                with open(safe_path, "r", encoding="utf-8") as f:
                     return ToolResult(success=True, content=f.read())
 
             elif operation == "write":
@@ -81,15 +109,15 @@ class FilesystemTool(BaseTool):
                         content="",
                         error="Content is required for write operation"
                     )
-                dirname = os.path.dirname(path)
-                if dirname:  # Only create directories if there is one!
+                dirname = os.path.dirname(safe_path)
+                if dirname:
                     os.makedirs(dirname, exist_ok=True)
-                with open(path, "w", encoding="utf-8") as f:
+                with open(safe_path, "w", encoding="utf-8") as f:
                     f.write(content)
                 return ToolResult(success=True, content=f"Successfully wrote to {path}")
 
             elif operation == "list":
-                items = os.listdir(path)
+                items = os.listdir(safe_path)
                 return ToolResult(
                     success=True,
                     content="\n".join(items)
@@ -102,6 +130,13 @@ class FilesystemTool(BaseTool):
                     error=f"Unknown operation: {operation}"
                 )
 
+        except PermissionError as e:
+            logger.warning(f"Filesystem tool access denied: {e}")
+            return ToolResult(
+                success=False,
+                content="",
+                error=f"Access denied: {str(e)}"
+            )
         except Exception as e:
             logger.error(f"Filesystem tool error: {e}", exc_info=True)
             return ToolResult(

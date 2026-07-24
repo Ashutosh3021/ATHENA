@@ -29,3 +29,8 @@
 {"timestamp": "2026-07-20T23:41:04.592728Z", "level": "INFO", "name": "ai_requests.backend.router.ai_router", "message": "Initialized AIRouter with provider: ollama, model: llama3.2"}
 {"timestamp": "2026-07-20T23:41:39.213852Z", "level": "INFO", "name": "ai_requests.backend.providers.openai_base", "message": "Requesting chat completion from OpenAICompatibleProvider"}
 {"timestamp": "2026-07-20T23:41:39.213852Z", "level": "INFO", "name": "ai_requests.backend.providers.openai_base", "message": "Received chat completion"}
+{"timestamp": "2026-07-24T21:38:44.451502Z", "level": "INFO", "name": "ai_requests.backend.router.ai_router", "message": "Initialized AIRouter with provider: ollama, model: llama3.2"}
+{"timestamp": "2026-07-24T21:44:05.771785Z", "level": "INFO", "name": "ai_requests.backend.router.ai_router", "message": "Initialized AIRouter with provider: ollama, model: llama3.2"}
+{"timestamp": "2026-07-24T23:25:49.209783Z", "level": "INFO", "name": "ai_requests.backend.router.ai_router", "message": "Initialized AIRouter with provider: ollama, model: llama3.2"}
+{"timestamp": "2026-07-24T23:28:27.393617Z", "level": "INFO", "name": "ai_requests.backend.router.ai_router", "message": "Initialized AIRouter with provider: ollama, model: llama3.2"}
+{"timestamp": "2026-07-24T23:29:04.279884Z", "level": "INFO", "name": "ai_requests.backend.router.ai_router", "message": "Initialized AIRouter with provider: ollama, model: llama3.2"}
