@@ -9,6 +9,43 @@ Telegram (bot), and the Chat page. All commands route through the single runtime
 
 ---
 
+## Setup
+
+### `/setup`
+Start the in-chat setup flow. Works from Telegram, the Chat page, or REST.
+
+```
+/setup
+1/4 Personality  -> choose a preset (or /custom)
+2/4 Provider     -> choose a provider
+3/4 API key      -> send the key (message is deleted after it is stored)
+4/4 Model        -> choose a model
+confirm          -> reply "yes" to apply
+```
+
+Use `/cancel` at any point to abort. `/start` runs the same flow only when
+Primus is not yet configured; once configured it returns a short help message.
+
+Everyone who can message the bot can chat. Only the **owner** can run `/setup`
+(shared provider/model/personality), unless `PRIMUS_ALLOW_ALL_SETUP=true`.
+
+> The Telegram bot token itself cannot be set from inside Telegram. Bootstrap it
+> with either:
+> - `MESSAGING_TELEGRAM_BOT_TOKEN` on the server (auto-enables Telegram), or
+> - `python scripts/bootstrap.py` (validates via `getMe`, writes `.secrets.env`).
+
+### `/claim <code>`
+Claim ownership of Primus when `PRIMUS_SETUP_CODE` is configured. The first
+successful claim becomes the owner and can run `/setup`. With no owner and no
+setup code, the first `/setup` claims ownership automatically (trust-on-first-use).
+
+```
+/claim 482913
+→ ok: Ownership claimed. You can now run /setup.
+```
+
+---
+
 ## Provider & Model
 
 ### `/provider <name>`

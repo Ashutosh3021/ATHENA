@@ -1,24 +1,24 @@
 # Architecture
 
-This document describes how Primus is structured internally: the three top-level systems, how data flows between them, and how each of the 10 features maps to concrete modules.
+This document describes how Primus is structured internally: the top-level interfaces, how data flows between them, and how each feature maps to concrete modules.
 
 ---
 
 ## 1. System Overview
 
 ```
-┌─────────────────────┐   ┌──────────────────────┐   ┌────────────────────┐
-│ Promotional          │   │ Wizard Dashboard      │   │ Backend Engine      │
-│ Dashboard             │   │ (Setup / Config)      │   │ (The Assistant)     │
+┌──────────────────────┐   ┌──────────────────────┐   ┌────────────────────┐
+│ Telegram Bot          │   │ REST API              │   │ Backend Engine      │
+│ (chat + /setup)       │   │ (/api/chat, config)   │   │ (The Assistant)     │
 │                       │   │                        │   │                     │
-│ - Marketing only      │   │ - One question at a    │   │ - Loads config.json │
-│ - No AI connection    │   │   time                 │   │ - Wires providers,  │
-│ - Docs, features,     │──▶│ - Produces config.json │──▶│   memory, messaging,│
-│   install guide       │   │                        │   │   tools             │
-└─────────────────────┘   └──────────────────────┘   └────────────────────┘
+│ - In-chat setup       │   │ - Scriptable access    │   │ - Loads config.json │
+│ - Commands            │──▶│ - Any client           │──▶│ - Wires providers,  │
+│ - Notifications       │   │ - JSON in / out        │   │   memory, messaging,│
+└──────────────────────┘   └──────────────────────┘   │   tools             │
+                                                       └────────────────────┘
 ```
 
-These three systems do **not** share runtime state. The only contract between the Wizard and the Backend is `config.json`. The Promotional Dashboard never talks to the backend at all.
+All interfaces share one runtime and one `config.json`. Setup happens in chat via `/setup`; the bot token itself is bootstrapped with an env var or `scripts/bootstrap.py`.
 
 ---
 
@@ -56,12 +56,14 @@ Every box in this chain is a separately testable module (see §12). Early phases
 
 ## 2. Configuration Flow
 
-The Wizard asks a linear sequence of questions and writes each answer into a growing config object:
+`/setup` asks a linear sequence of questions in chat and writes each answer into a growing config object:
 
 ```
-Choose Provider → Enter API Key → Choose Model → Select Messaging Platform(s)
-→ Configure Platform Credentials → Configure Memory → Configure Tools → Write config.json
+Choose Personality → Choose Provider → Enter API Key → Choose Model
+→ Apply (write config.json + re-initialise modules)
 ```
+
+Messaging platforms, memory, and tools are configured through `config.json` or the REST config endpoints; only the token bootstrap is external.
 
 Example shape of `config.json`:
 
@@ -91,7 +93,7 @@ Example shape of `config.json`:
 
 Note there is no raw secret in this file — `secret_ref` is a lookup key into the secrets store described in §2a. `config.json` is safe to commit to a private dotfile backup or sync across machines; the secrets store is not.
 
-The Backend Engine treats this file as its **only** source of truth for structure and behavior at boot. It never asks setup questions itself — if a required field is missing, it fails fast with a clear error pointing back to the Wizard.
+The Backend Engine treats this file as its **only** source of truth for structure and behavior at boot. If a required field is missing, it starts in a degraded/waiting state and reports what is needed; `/setup` or `POST /api/config/apply` fills the gap without editing files by hand.
 
 ---
 
@@ -102,9 +104,9 @@ API keys, bot tokens, and any other credential **never** live in `config.json` o
 **v1 approach:** OS keyring (via a library like `keytar`/`keyring`) as the primary store, with a `.env`-based fallback for headless/server deployments where no OS keyring is available (e.g. a VPS).
 
 ```
-Wizard collects secret
+/setup (or env var / scripts/bootstrap.py) collects secret
    ↓
-Written to OS Keyring (desktop) or .env (server), never to config.json
+Written to OS Keyring (desktop) or .secrets.env (server), never to config.json
    ↓
 config.json stores only a secret_ref key
    ↓
@@ -114,7 +116,7 @@ Backend resolves secret_ref → actual value at runtime, in-memory only
 Rules:
 - Secrets are never logged (see §6a — logging must redact anything resolved from a `secret_ref`).
 - Secrets are never written to Long-term Memory, even indirectly (e.g. a job summary must not quote a token).
-- `.env` fallback ships with a `.gitignore` entry from Phase 0, and the Wizard warns explicitly if it's about to fall back to `.env` on a machine where that file could be synced or committed.
+- `.env` fallback ships with a `.gitignore` entry from Phase 0, and startup diagnostics warn when `.secrets.env` is missing so secrets are not silently lost on restart.
 
 **Later:** full encrypted-at-rest secrets store (e.g. age/sops-style file encryption) for teams or multi-device sync, once single-user OS keyring stops being sufficient.
 

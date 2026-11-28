@@ -1,4 +1,4 @@
-# Primus v1.3.0 — An Open-Source Operating System for AI
+# Primus v1.3.1 — An Open-Source Operating System for AI
 
 > Not another chatbot. An operating system for AI — provider-agnostic, memory-driven, and everywhere you are.
 
@@ -36,15 +36,15 @@ Think of it as Windows, but for AI: an operating system that applications (model
 
 ## Architecture at a Glance
 
-Primus is three independent systems:
+Primus is a backend engine plus thin interfaces:
 
-| System | Purpose |
+| Layer | Purpose |
 |---|---|
-| **Promotional Dashboard** | Marketing site — explains the project, no AI connection |
-| **Wizard Dashboard** | One-question-at-a-time setup flow that generates and sends `config.json` to the backend |
 | **Backend Engine** | FastAPI HTTP server — loads config, wires provider/memory/messaging/tools, serves the API |
+| **Telegram Bot** | Primary interface — chat, `/setup`, commands, proactive notifications |
+| **REST API** | Scriptable interface for any client (curl, CI, custom UIs) |
 
-The only contract between the Wizard and the Backend is `config.json`. No raw secrets ever touch that file.
+Setup happens in chat with `/setup`. The only contract between interfaces and the backend is `config.json`; no raw secrets ever touch that file.
 
 Full technical breakdown: [Docs/ARCHITECTURE.md](./Docs/ARCHITECTURE.md)
 Deployment guide: [Docs/DEPLOY.md](./Docs/DEPLOY.md)
@@ -52,7 +52,7 @@ Environment variables: [Docs/ENV_VARS.md](./Docs/ENV_VARS.md)
 
 ---
 
-## Features — v1.3.0
+## Features — v1.3.1
 
 ### Multi-Provider AI Routing
 Route every request through a single interface regardless of which provider is configured. Swap providers by changing one line in `config.json` — zero code changes.
@@ -86,7 +86,7 @@ Every platform normalizes to the same internal message shape. The same assistant
 | SMS (Twilio) | Config ready |
 | Home Assistant | Config ready |
 
-Platforms with "Config ready" are fully wired into the startup sequence and the Wizard. Adding the bot token and enabling them in `config.json` activates them.
+Platforms with "Config ready" are fully wired into the startup sequence. Adding the bot token (env var, `scripts/bootstrap.py`, or `/setup`) activates them.
 
 ---
 
@@ -151,13 +151,13 @@ Long-running or recurring tasks become Jobs instead of blocking requests.
 
 ### Notifications
 
-The `NotificationEngine` stores every sent notification in the database and can dispatch through any configured messaging platform. The Ledger dashboard shows notification history in real time.
+The `NotificationEngine` stores every sent notification in the database and can dispatch through any configured messaging platform. History is available at `/api/notifications`.
 
 ---
 
 ### HTTP API
 
-A FastAPI server exposes every backend capability over HTTP so the Wizard and Ledger can communicate with it. All endpoints return structured JSON.
+A FastAPI server exposes every backend capability over HTTP so any client — Telegram, scripts, CI, custom UIs — can communicate with it. All endpoints return structured JSON.
 
 | Endpoint | Method | Description |
 |---|---|---|
@@ -193,9 +193,9 @@ Interactive docs available at `/api/docs` (Swagger) and `/api/redoc`.
 API keys, bot tokens, and every other credential are resolved at runtime and never written to `config.json`. The file stores only a `secret_ref` key.
 
 ```
-Wizard collects secret
+/setup collects secret (or env var / scripts/bootstrap.py)
     ↓
-Written to OS keyring (desktop) or .env (server/Render)
+Written to .secrets.env (server/Render) or OS keyring (desktop)
     ↓
 config.json stores only: "secret_ref": "provider.openai.api_key"
     ↓
@@ -268,7 +268,7 @@ Every provider lives behind one **`ProviderManager`** that owns the persistent, 
 
 ### Global Persona
 
-One active persona for **all** interfaces (REST, Telegram, Dashboard). Each persona is a structured 5-field definition:
+One active persona for **all** interfaces (REST and Telegram). Each persona is a structured 5-field definition:
 
 ```
 System Prompt · Prompt Rules · Behavior · Response Style · Constraints
@@ -277,7 +277,7 @@ System Prompt · Prompt Rules · Behavior · Response Style · Constraints
 - 9 built-in presets (default, analyst, critic, tutor, coach, pirate, assistant, researcher, custom).
 - `/persona <preset>` switches; `/persona <any free text>` sets a **custom** persona.
 - The persona text is injected into every prompt the Context Engine assembles.
-- A **Custom Persona Editor** and a **Current Persona** display live in the Chat page.
+- `/persona` shows the active persona; `/setup` lets you pick one during onboarding.
 
 ---
 
@@ -288,7 +288,7 @@ Reusable, named instruction sets the assistant can invoke on demand.
 - `/skill-maker name :: instructions` creates a skill in one line, or run it with no args for a guided (name → prompt → confirm) wizard.
 - Invoke with `/<skill-name> <input>`; the skill's instructions are injected into the prompt automatically.
 - `/list-skills`, `/export-skill <name>`, `/import-skill <json>`, `/<name> delete` for full lifecycle management.
-- Active skills auto-load into the Prompt Builder. A **Skill Manager UI** provides create / delete / import / export / search.
+- Active skills auto-load into the Prompt Builder. `/list-skills` is the discovery surface.
 
 ---
 
@@ -300,47 +300,19 @@ The **`ContextEngine`** (live module: `backend/context/`) selects only what is r
 
 ### Unified Runtime
 
-There is exactly **one** runtime entry point: `backend.api.handle_message(text, user_id, conversation_id)`. REST (`/api/chat`), Telegram (long-polling bot), and the Dashboards all delegate to it — no interface owns AI logic, so behavior is guaranteed identical everywhere.
-
----
-
-### Chat Page
-
-A conversational UI (`pages/chat/index.html`) that talks to `/api/chat`, shows the current provider/model, surfaces the **Custom Persona Editor** and **Skill Manager**, and reflects subsystem status live.
-
----
-
-A browser-based setup flow that walks through every configuration option one question at a time.
-
-- Selects provider, model, and messaging platforms
-- Validates the API key format (optional live test)
-- Stores secrets via `/api/secrets/set` — never in `config.json`
-- Sends the completed config to `/api/config/apply`
-- Displays module-by-module initialization progress
-- Polls `/health` until `startup_done: true`
-- Redirects to the Ledger on success
-
----
-
-### Ledger Dashboard
-
-A live dashboard that auto-refreshes every 15 seconds from the backend.
-
-- Status banner: provider, model, memory, scheduler, desktop, health, uptime
-- Job history table with sorting, pagination, and time-range filtering
-- Weekly call volume chart
-- Cost-by-provider donut chart
-- Calls-by-tool bar chart
-- Graceful fallback to empty state when backend is unreachable
+There is exactly **one** runtime entry point: `backend.api.handle_message(text, user_id, conversation_id)`. REST (`/api/chat`) and Telegram (long-polling bot) both delegate to it — no interface owns AI logic, so behavior is guaranteed identical everywhere.
 
 ---
 
 ### Command Reference
 
-All commands work identically from REST (`/api/chat`), Telegram, and the Chat page. Full syntax and examples: [Docs/COMMANDS.md](./Docs/COMMANDS.md).
+All commands work identically from REST (`/api/chat`) and Telegram. Full syntax and examples: [Docs/COMMANDS.md](./Docs/COMMANDS.md).
 
 | Command | Purpose |
 |---|---|
+| `/setup` | In-chat setup: personality → provider → API key → model |
+| `/claim <code>` | Claim ownership when `PRIMUS_SETUP_CODE` is set |
+| `/start` | Setup when unconfigured, otherwise help |
 | `/provider <name>` | Switch active provider |
 | `/model <name>` | Switch active model |
 | `/auto` | Toggle Auto Router (cost/capability/health-based selection) |
@@ -367,9 +339,7 @@ All commands work identically from REST (`/api/chat`), Telegram, and the Chat pa
 | Retry logic | tenacity |
 | Secrets store | keyring (OS keyring) + python-dotenv (.env fallback) |
 | System info | psutil |
-| Frontend | Vanilla HTML/CSS/JS — no build step, no framework |
-| Charts | Chart.js (CDN) |
-| Fonts | Google Fonts (Fraunces, Public Sans, IBM Plex Mono) |
+| Interfaces | Telegram bot + REST/JSON |
 | Deployment | Render (render.yaml included) |
 
 ---
@@ -403,15 +373,17 @@ echo PROVIDER_OLLAMA_API_KEY=not-required > .env
 #    Option B — OS keyring (desktop)
 python -c "import keyring; keyring.set_password('primus', 'provider.ollama.api_key', 'not-required')"
 
-# 5. Start the backend
+# 5. Bootstrap the Telegram bot token (one time)
+python scripts/bootstrap.py
+#    Validates via getMe, writes .secrets.env, enables Telegram.
+#    Alternative: set MESSAGING_TELEGRAM_BOT_TOKEN and Telegram auto-enables.
+
+# 6. Start the backend
 python main.py
 # Server starts at http://localhost:8000
 
-# 6. Open the Wizard to configure (first run)
-#    Open pages/Wizard/wizard.html in your browser
-
-# 7. After setup, open the Ledger dashboard
-#    Open pages/ledger/index.html in your browser
+# 7. Configure in Telegram
+#    Send /start, then /setup (personality → provider → API key → model)
 ```
 
 ### Render deployment
@@ -464,12 +436,12 @@ Primus/
 │   ├── context_engine/         # Scheduler (cron) + notification engine
 │   ├── git-learning/           # Repo → structured summary extraction + job registration
 │   ├── persona.py               # Global persona presets + active persona state
-│   └── skills.py               # SkillManager (create/invoke/import/export/delete)
+│   ├── skills.py               # SkillManager (create/invoke/import/export/delete)
+│   ├── onboarding.py           # In-chat /setup state machine
+│   └── owner.py                # Ownership + setup gating (/claim)
 │
-├── pages/
-│   ├── Wizard/wizard.html      # Setup wizard
-│   ├── ledger/index.html       # Live dashboard
-│   └── Dashbord/index.html     # Promotional / marketing page
+├── scripts/
+│   └── bootstrap.py            # One-time Telegram token bootstrap (getMe + store)
 │
 ├── Docs/
 │   ├── ARCHITECTURE.md         # System design
@@ -480,13 +452,14 @@ Primus/
 │   └── COMMANDS.md             # Slash-command reference
 │
 └── test/
-    ├── verify_project.py       # 217-check project verification script
+    ├── verify_project.py       # 212-check project verification script
     ├── test_commands.py        # Unified-runtime + command behavior checks
+    ├── test_onboarding.py      # In-chat setup + owner gate
+    ├── test_token_bootstrap.py # Env-var token auto-enable
     ├── test_context_engine.py
     ├── test_lifecycle.py       # Module lifecycle + startup state machine
     ├── test_ai_core.py
-    ├── test_phase3..7.py       # Per-phase regression tests
-    └── test_phase4..7.py
+    └── test_stabilization.py   # v1.3.1 stabilization suite
 ```
 
 ---
@@ -503,7 +476,7 @@ python test/verify_project.py
 ✓ All checks passed. Project is production-ready.
 ```
 
-Checks cover: folder structure, all Python imports, config validity, provider registry, messaging platforms, tool registry, memory and database, jobs and scheduler, desktop agent, health/metrics/diagnostics/recovery, every HTTP endpoint (including `/api/dashboard`, `/api/git-learning/*`, `/api/automation/*`, `/api/personas`, `/api/skills`), database initialisation, deployment files, code quality (no TODOs, no hardcoded keys), git-learning module, automation engine, context engine, persona and skills, and frontend-backend integration.
+Checks cover: folder structure, all Python imports, config validity, provider registry, messaging platforms, tool registry, memory and database, jobs and scheduler, desktop agent, health/metrics/diagnostics/recovery, every HTTP endpoint (including `/api/dashboard`, `/api/onboarding/*`, `/api/git-learning/*`, `/api/automation/*`, `/api/personas`, `/api/skills`), database initialisation, deployment files, code quality (no TODOs, no hardcoded keys), git-learning module, and automation engine.
 
 ---
 
@@ -517,15 +490,15 @@ Checks cover: folder structure, all Python imports, config validity, provider re
 | 3 — Memory | ✅ Complete | SQLite-backed short-term + long-term memory |
 | 4 — Tool System | ✅ Complete | Self-registering tool registry, 7 built-in tools |
 | 5 — Messaging | ✅ Complete | Telegram integration, normalization layer |
-| 6 — Wizard | ✅ Complete | Full setup flow, backend integration |
+| 6 — In-chat Setup | ✅ Complete | `/setup` flow, owner gate, token bootstrap |
 | 7 — Production Quality | ✅ Complete | Health, metrics, diagnostics, recovery, HTTP API |
 | 8 — Git Learning | ✅ Complete | Repo → structured memory extraction, job registration |
 | 9 — Context Engine | ✅ Complete | Relevance selection + Prompt Builder + `/compact` |
 | 10 — Desktop Agent + Automation | ✅ Complete | Local tools, multi-step workflows, template vars |
 | 11 — Multi-Provider Manager | ✅ Complete (v1.3.0) | `ProviderManager`, `/provider` `/model` `/auto` |
 | 12 — Global Persona | ✅ Complete (v1.3.0) | 5-field presets, custom persona, `/persona` |
-| 13 — Skills System | ✅ Complete (v1.3.0) | `SkillManager`, `/skill-maker`, Skill Manager UI |
-| 14 — Unified Runtime + Chat | ✅ Complete (v1.3.0) | `handle_message` dispatcher, Chat page |
+| 13 — Skills System | ✅ Complete (v1.3.0) | `SkillManager`, `/skill-maker` |
+| 14 — Unified Runtime | ✅ Complete (v1.3.1) | `handle_message` dispatcher, Telegram + REST |
 | 11a — More Platforms | 🔜 Planned | Discord, WhatsApp, Email, Google Chat, SMS |
 | 12a — Browser Automation | 🔜 Planned | Headless browsing as a first-class tool |
 | 13a — Desktop Agent Auth | 🔜 Planned | Device pairing and token-scoped tool access |

@@ -93,13 +93,17 @@ def verify_structure() -> None:
         "backend/router/ai_router.py",
         "backend/git-learning/__init__.py",
         "backend/desktop/automation.py",
-        "pages/Dashbord/index.html",
-        "pages/Wizard/index.html",
-        "pages/ledger/index.html",
+        "backend/onboarding.py",
+        "backend/owner.py",
+        "scripts/bootstrap.py",
     ]
     for path in required_paths:
         full = ROOT / path
         check(path, full.exists(), "" if full.exists() else "MISSING")
+
+    pages_dir = ROOT / "pages"
+    check("No stale pages/ directory", not pages_dir.exists(),
+          "pages/ still present — static pages were removed")
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -548,22 +552,6 @@ def verify_dead_code() -> None:
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 18. Frontend pages contain expected endpoints
-# ─────────────────────────────────────────────────────────────────────────────
-def verify_frontend_integration() -> None:
-    print("\n── Frontend Integration ─────────────────────────────────────────────────")
-    ledger = (ROOT / "pages" / "ledger" / "index.html").read_text(encoding="utf-8", errors="ignore")
-    check("Ledger connects to /api/status",  "/api/status" in ledger)
-    check("Ledger connects to /api/jobs",    "/api/jobs" in ledger)
-    check("Ledger has auto-refresh (setInterval)", "setInterval" in ledger)
-
-    wizard = (ROOT / "pages" / "Wizard" / "index.html").read_text(encoding="utf-8", errors="ignore")
-    check("Wizard POST to /api/config/apply", "/api/config/apply" in wizard)
-    check("Wizard polls /health for READY",   "/health" in wizard)
-    check("Wizard uses /api/secrets/set",     "/api/secrets/set" in wizard)
-
-
-# ─────────────────────────────────────────────────────────────────────────────
 # Main
 # ─────────────────────────────────────────────────────────────────────────────
 async def main() -> None:
@@ -588,7 +576,6 @@ async def main() -> None:
     await verify_database()
     verify_deployment()
     verify_dead_code()
-    verify_frontend_integration()
 
     # ── Summary ──────────────────────────────────────────────────────────────
     print("\n" + "=" * 70)

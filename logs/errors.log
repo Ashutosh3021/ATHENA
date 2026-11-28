@@ -1997,3 +1997,391 @@
 {"timestamp": "2026-07-25T00:05:48.507530Z", "level": "ERROR", "name": "errors.backend.recovery", "message": "Failure recorded for component test.component: Test failure 1"}
 {"timestamp": "2026-07-25T00:05:48.508066Z", "level": "ERROR", "name": "errors.backend.recovery", "message": "Circuit breaker opened for test.component"}
 {"timestamp": "2026-07-25T00:05:48.508322Z", "level": "ERROR", "name": "errors.backend.recovery", "message": "Failure recorded for component test.component: Test failure 2"}
+{"timestamp": "2026-11-27T22:36:30.439445Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-11-27T22:36:31.915004Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-11-27T22:36:31.916190Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-11-27T22:36:31.917195Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-11-27T22:36:31.917195Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-11-27T22:36:31.918171Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-11-27T22:36:31.918171Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-11-27T22:36:31.919185Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-11-27T22:36:34.083054Z", "level": "ERROR", "name": "errors.backend.health", "message": "Health check database failed: No module named 'aiosqlite'", "exc_info": "Traceback (most recent call last):\n  File \"C:\\Users\\ashut\\Downloads\\Primus\\backend\\health.py\", line 73, in run_all_checks\n    result = check.check_func()\n             ^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ashut\\Downloads\\Primus\\backend\\health.py\", line 123, in database_health_check\n    from backend.db import DB_PATH\n  File \"C:\\Users\\ashut\\Downloads\\Primus\\backend\\db\\__init__.py\", line 6, in <module>\n    import aiosqlite\nModuleNotFoundError: No module named 'aiosqlite'"}
+{"timestamp": "2026-11-27T22:42:57.926701Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-11-27T22:42:58.455136Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-11-27T22:42:58.476341Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-11-27T22:42:58.477341Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-11-27T22:42:58.478337Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-11-27T22:42:58.478337Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-11-27T22:42:58.479486Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-11-27T22:42:58.479486Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-11-27T22:42:58.480815Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-11-27T22:42:59.895180Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: git_learning"}
+{"timestamp": "2026-11-27T22:43:00.273699Z", "level": "INFO", "name": "errors.backend.git-learning", "message": "[GIT_LEARN] Completed scan of Primus | languages=['Python', 'HTML', 'JavaScript'] | frameworks=['FastAPI', 'Pydantic', 'Uvicorn']"}
+{"timestamp": "2026-11-27T22:43:00.309731Z", "level": "INFO", "name": "errors.backend.db", "message": "Initializing database at C:\\Users\\ashut\\Downloads\\Primus\\primus.db"}
+{"timestamp": "2026-11-27T22:43:00.319452Z", "level": "INFO", "name": "errors.backend.db", "message": "Database initialized successfully"}
+{"timestamp": "2026-11-27T22:43:09.535455Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-11-27T22:43:09.609326Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-11-27T22:43:09.621322Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-11-27T22:43:09.686377Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-11-27T22:43:09.686377Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-11-27T22:43:09.687377Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-11-27T22:43:09.687377Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-11-27T22:43:09.688375Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-11-27T22:43:09.689366Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-11-27T22:43:09.695792Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: git_learning"}
+{"timestamp": "2026-11-27T22:43:09.699291Z", "level": "INFO", "name": "errors.backend.startup", "message": "Starting Primus backend\u2026"}
+{"timestamp": "2026-11-27T22:43:09.774638Z", "level": "INFO", "name": "errors.backend.diagnostics", "message": "Startup diagnostics initialized"}
+{"timestamp": "2026-11-27T22:43:09.775668Z", "level": "INFO", "name": "errors.backend.startup", "message": "Loading configuration\u2026"}
+{"timestamp": "2026-11-27T22:43:09.776667Z", "level": "INFO", "name": "errors.backend.startup", "message": "Configuration loaded | version=2"}
+{"timestamp": "2026-11-27T22:43:09.777669Z", "level": "INFO", "name": "errors.backend.startup", "message": "Initialising database\u2026"}
+{"timestamp": "2026-11-27T22:43:09.777669Z", "level": "INFO", "name": "errors.backend.db", "message": "Initializing database at C:\\Users\\ashut\\Downloads\\Primus\\primus.db"}
+{"timestamp": "2026-11-27T22:43:09.788601Z", "level": "INFO", "name": "errors.backend.db", "message": "Database initialized successfully"}
+{"timestamp": "2026-11-27T22:43:09.789784Z", "level": "INFO", "name": "errors.backend.startup", "message": "Persistence paths | data_dir=C:\\Users\\ashut\\Downloads\\Primus | config=C:\\Users\\ashut\\Downloads\\Primus\\config.json | secrets=C:\\Users\\ashut\\Downloads\\Primus\\.secrets.env | db=C:\\Users\\ashut\\Downloads\\Primus\\primus.db"}
+{"timestamp": "2026-11-27T22:43:09.790810Z", "level": "WARNING", "name": "errors.backend.startup", "message": ".secrets.env not found \u2014 secrets set via Wizard will not survive restart"}
+{"timestamp": "2026-11-27T22:43:09.791785Z", "level": "INFO", "name": "errors.backend.startup", "message": "Initialising memory system\u2026"}
+{"timestamp": "2026-11-27T22:43:09.791785Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-27T22:43:09.793256Z", "level": "INFO", "name": "errors.backend.startup", "message": "Initialising tool system\u2026"}
+{"timestamp": "2026-11-27T22:43:09.793256Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Tool manager initialized with tools: []"}
+{"timestamp": "2026-11-27T22:43:09.793256Z", "level": "INFO", "name": "errors.backend.api", "message": "Tool system initialised"}
+{"timestamp": "2026-11-27T22:43:09.794647Z", "level": "INFO", "name": "errors.backend.startup", "message": "Initialising job system\u2026"}
+{"timestamp": "2026-11-27T22:43:09.795171Z", "level": "INFO", "name": "errors.backend.api", "message": "Job system initialised"}
+{"timestamp": "2026-11-27T22:43:09.795171Z", "level": "INFO", "name": "errors.backend.startup", "message": "Initialising AI router\u2026"}
+{"timestamp": "2026-11-27T22:43:09.796777Z", "level": "INFO", "name": "errors.backend.api", "message": "AI router waiting for configuration | secret_ref='provider.openrouter.api_key' not yet stored \u2014 run the Wizard to activate"}
+{"timestamp": "2026-11-27T22:43:09.796777Z", "level": "INFO", "name": "errors.backend.startup", "message": "Initialising messaging\u2026"}
+{"timestamp": "2026-11-27T22:43:09.796777Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_INIT] initialize_messaging | platforms_in_registry=['telegram']"}
+{"timestamp": "2026-11-27T22:43:09.798361Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_INIT] telegram \u2192 DISABLED (not enabled in config)"}
+{"timestamp": "2026-11-27T22:43:09.799107Z", "level": "INFO", "name": "errors.backend.startup", "message": "Initialising desktop agent\u2026"}
+{"timestamp": "2026-11-27T22:43:09.799107Z", "level": "INFO", "name": "errors.backend.api", "message": "Desktop system initialised"}
+{"timestamp": "2026-11-27T22:43:09.800513Z", "level": "INFO", "name": "errors.backend.startup", "message": "Primus backend startup complete."}
+{"timestamp": "2026-11-27T22:43:19.830513Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-11-27T22:43:19.927613Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-11-27T22:43:19.942645Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-11-27T22:43:20.023208Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-11-27T22:43:20.023725Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-11-27T22:43:20.024776Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-11-27T22:43:20.024776Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-11-27T22:43:20.025790Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-11-27T22:43:20.025790Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-11-27T22:43:20.034243Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: git_learning"}
+{"timestamp": "2026-11-27T22:43:20.037340Z", "level": "INFO", "name": "errors.backend.startup", "message": "Starting Primus backend\u2026"}
+{"timestamp": "2026-11-27T22:43:20.129325Z", "level": "INFO", "name": "errors.backend.diagnostics", "message": "Startup diagnostics initialized"}
+{"timestamp": "2026-11-27T22:43:20.129325Z", "level": "INFO", "name": "errors.backend.startup", "message": "Loading configuration\u2026"}
+{"timestamp": "2026-11-27T22:43:20.131764Z", "level": "INFO", "name": "errors.backend.startup", "message": "Configuration loaded | version=2"}
+{"timestamp": "2026-11-27T22:43:20.132798Z", "level": "INFO", "name": "errors.backend.startup", "message": "Initialising database\u2026"}
+{"timestamp": "2026-11-27T22:43:20.132798Z", "level": "INFO", "name": "errors.backend.db", "message": "Initializing database at C:\\Users\\ashut\\Downloads\\Primus\\primus.db"}
+{"timestamp": "2026-11-27T22:43:20.147490Z", "level": "INFO", "name": "errors.backend.db", "message": "Database initialized successfully"}
+{"timestamp": "2026-11-27T22:43:20.148504Z", "level": "INFO", "name": "errors.backend.startup", "message": "Persistence paths | data_dir=C:\\Users\\ashut\\Downloads\\Primus | config=C:\\Users\\ashut\\Downloads\\Primus\\config.json | secrets=C:\\Users\\ashut\\Downloads\\Primus\\.secrets.env | db=C:\\Users\\ashut\\Downloads\\Primus\\primus.db"}
+{"timestamp": "2026-11-27T22:43:20.149049Z", "level": "WARNING", "name": "errors.backend.startup", "message": ".secrets.env not found \u2014 secrets set via Wizard will not survive restart"}
+{"timestamp": "2026-11-27T22:43:20.149578Z", "level": "INFO", "name": "errors.backend.startup", "message": "Initialising memory system\u2026"}
+{"timestamp": "2026-11-27T22:43:20.150599Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-27T22:43:20.151111Z", "level": "INFO", "name": "errors.backend.startup", "message": "Initialising tool system\u2026"}
+{"timestamp": "2026-11-27T22:43:20.151621Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Tool manager initialized with tools: []"}
+{"timestamp": "2026-11-27T22:43:20.151621Z", "level": "INFO", "name": "errors.backend.api", "message": "Tool system initialised"}
+{"timestamp": "2026-11-27T22:43:20.152635Z", "level": "INFO", "name": "errors.backend.startup", "message": "Initialising job system\u2026"}
+{"timestamp": "2026-11-27T22:43:20.153155Z", "level": "INFO", "name": "errors.backend.api", "message": "Job system initialised"}
+{"timestamp": "2026-11-27T22:43:20.153665Z", "level": "INFO", "name": "errors.backend.startup", "message": "Initialising AI router\u2026"}
+{"timestamp": "2026-11-27T22:43:20.155705Z", "level": "INFO", "name": "errors.backend.api", "message": "AI router waiting for configuration | secret_ref='provider.openrouter.api_key' not yet stored \u2014 run the Wizard to activate"}
+{"timestamp": "2026-11-27T22:43:20.155705Z", "level": "INFO", "name": "errors.backend.startup", "message": "Initialising messaging\u2026"}
+{"timestamp": "2026-11-27T22:43:20.157234Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_INIT] initialize_messaging | platforms_in_registry=['telegram']"}
+{"timestamp": "2026-11-27T22:43:20.157745Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_INIT] telegram \u2192 DISABLED (not enabled in config)"}
+{"timestamp": "2026-11-27T22:43:20.158300Z", "level": "INFO", "name": "errors.backend.startup", "message": "Initialising desktop agent\u2026"}
+{"timestamp": "2026-11-27T22:43:20.158845Z", "level": "INFO", "name": "errors.backend.api", "message": "Desktop system initialised"}
+{"timestamp": "2026-11-27T22:43:20.160378Z", "level": "INFO", "name": "errors.backend.startup", "message": "Primus backend startup complete."}
+{"timestamp": "2026-11-28T18:16:48.773997Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-11-28T18:16:48.808053Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-11-28T18:16:48.819586Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-11-28T18:16:48.918705Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-11-28T18:16:48.919705Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-11-28T18:16:48.919705Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-11-28T18:16:48.920705Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-11-28T18:16:48.920705Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-11-28T18:16:48.921705Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-11-28T18:16:48.924704Z", "level": "INFO", "name": "errors.backend.db", "message": "Initializing database at C:\\Users\\ashut\\Downloads\\Primus\\primus.db"}
+{"timestamp": "2026-11-28T18:16:48.938779Z", "level": "INFO", "name": "errors.backend.db", "message": "Database initialized successfully"}
+{"timestamp": "2026-11-28T18:16:48.952913Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:16:48.952913Z", "level": "INFO", "name": "errors.backend.api", "message": "AI router waiting for configuration | secret_ref='provider.openrouter.api_key' not yet stored \u2014 run the Wizard to activate"}
+{"timestamp": "2026-11-28T18:16:48.952913Z", "level": "INFO", "name": "errors.backend.onboarding", "message": "[SETUP] started | user_id=u | conversation_id=c"}
+{"timestamp": "2026-11-28T18:18:07.789143Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-11-28T18:18:07.816203Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-11-28T18:18:07.827838Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-11-28T18:18:07.879984Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-11-28T18:18:07.879984Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-11-28T18:18:07.880984Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-11-28T18:18:07.880984Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-11-28T18:18:07.882212Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-11-28T18:18:07.882212Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-11-28T18:18:07.893221Z", "level": "INFO", "name": "errors.backend.db", "message": "Initializing database at C:\\Users\\ashut\\Downloads\\Primus\\primus.db"}
+{"timestamp": "2026-11-28T18:18:07.902011Z", "level": "INFO", "name": "errors.backend.db", "message": "Database initialized successfully"}
+{"timestamp": "2026-11-28T18:18:07.904013Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:18:07.905031Z", "level": "INFO", "name": "errors.backend.api", "message": "AI router waiting for configuration | secret_ref='provider.openrouter.api_key' not yet stored \u2014 run the Wizard to activate"}
+{"timestamp": "2026-11-28T18:18:07.905031Z", "level": "INFO", "name": "errors.backend.onboarding", "message": "[SETUP] started | user_id=u | conversation_id=c"}
+{"timestamp": "2026-11-28T18:18:07.911871Z", "level": "INFO", "name": "errors.backend.api", "message": "Provider setup applied \u2192 openai (model=gpt-4o)"}
+{"timestamp": "2026-11-28T18:18:07.911871Z", "level": "INFO", "name": "errors.backend.onboarding", "message": "[SETUP] applied | user_id=u | provider=openai | model=gpt-4o | persona=developer"}
+{"timestamp": "2026-11-28T18:18:07.912881Z", "level": "INFO", "name": "errors.backend.onboarding", "message": "[SETUP] started | user_id=u2 | conversation_id=c2"}
+{"timestamp": "2026-11-28T18:18:07.913881Z", "level": "INFO", "name": "errors.backend.api", "message": "Provider setup applied \u2192 ollama (model=llama3.2)"}
+{"timestamp": "2026-11-28T18:18:07.913881Z", "level": "INFO", "name": "errors.backend.onboarding", "message": "[SETUP] applied | user_id=u2 | provider=ollama | model=llama3.2 | persona=custom"}
+{"timestamp": "2026-11-28T18:18:07.914879Z", "level": "INFO", "name": "errors.backend.onboarding", "message": "[SETUP] started | user_id=u3 | conversation_id=c3"}
+{"timestamp": "2026-11-28T18:18:19.268634Z", "level": "INFO", "name": "errors.backend.db", "message": "Initializing database at C:\\Users\\ashut\\Downloads\\Primus\\primus.db"}
+{"timestamp": "2026-11-28T18:18:19.276736Z", "level": "INFO", "name": "errors.backend.db", "message": "Database initialized successfully"}
+{"timestamp": "2026-11-28T18:18:19.460353Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-11-28T18:18:19.488530Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-11-28T18:18:19.499053Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-11-28T18:18:19.529744Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-11-28T18:18:19.559693Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-11-28T18:18:19.559693Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-11-28T18:18:19.560695Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-11-28T18:18:19.561693Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-11-28T18:18:19.561693Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-11-28T18:18:19.562694Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-11-28T18:18:19.565709Z", "level": "INFO", "name": "errors.backend.db", "message": "Initializing database at C:\\Users\\ashut\\Downloads\\Primus\\primus.db"}
+{"timestamp": "2026-11-28T18:18:19.569707Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-11-28T18:18:19.575705Z", "level": "INFO", "name": "errors.backend.db", "message": "Database initialized successfully"}
+{"timestamp": "2026-11-28T18:18:19.576709Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:18:19.577704Z", "level": "INFO", "name": "errors.backend.api", "message": "AI router waiting for configuration | secret_ref='provider.openrouter.api_key' not yet stored \u2014 run the Wizard to activate"}
+{"timestamp": "2026-11-28T18:18:19.583910Z", "level": "INFO", "name": "errors.backend.api", "message": "Active provider switched \u2192 openai (model=gpt-4o)"}
+{"timestamp": "2026-11-28T18:18:19.584912Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-11-28T18:18:19.586910Z", "level": "INFO", "name": "errors.backend.api", "message": "Active provider switched \u2192 openrouter (model=anthropic/claude-sonnet-4-5)"}
+{"timestamp": "2026-11-28T18:18:19.637824Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-11-28T18:18:19.637824Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-11-28T18:18:19.639441Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-11-28T18:18:19.640455Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-11-28T18:18:19.640455Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-11-28T18:18:19.640455Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-11-28T18:18:19.642454Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:18:19.644452Z", "level": "INFO", "name": "errors.backend.api", "message": "AI router waiting for configuration | secret_ref='provider.openrouter.api_key' not yet stored \u2014 run the Wizard to activate"}
+{"timestamp": "2026-11-28T18:18:19.644452Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:18:19.657465Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /persist_test (active=False)"}
+{"timestamp": "2026-11-28T18:18:19.736578Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /persist_test"}
+{"timestamp": "2026-11-28T18:18:19.737578Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:18:19.738580Z", "level": "INFO", "name": "errors.backend.api", "message": "AI router waiting for configuration | secret_ref='provider.openrouter.api_key' not yet stored \u2014 run the Wizard to activate"}
+{"timestamp": "2026-11-28T18:18:19.742090Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:18:19.744652Z", "level": "INFO", "name": "errors.backend.api", "message": "AI router waiting for configuration | secret_ref='provider.openrouter.api_key' not yet stored \u2014 run the Wizard to activate"}
+{"timestamp": "2026-11-28T18:18:19.745756Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:18:19.746756Z", "level": "INFO", "name": "errors.backend.api", "message": "AI router waiting for configuration | secret_ref='provider.openrouter.api_key' not yet stored \u2014 run the Wizard to activate"}
+{"timestamp": "2026-11-28T18:18:19.747756Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:18:19.748767Z", "level": "INFO", "name": "errors.backend.api", "message": "AI router waiting for configuration | secret_ref='provider.openrouter.api_key' not yet stored \u2014 run the Wizard to activate"}
+{"timestamp": "2026-11-28T18:18:19.749756Z", "level": "INFO", "name": "errors.backend.api", "message": "Auto Mode \u2192 True"}
+{"timestamp": "2026-11-28T18:18:19.749756Z", "level": "INFO", "name": "errors.backend.api", "message": "Auto Mode \u2192 False"}
+{"timestamp": "2026-11-28T18:18:19.750757Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:18:19.771900Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /noise_skill (active=False)"}
+{"timestamp": "2026-11-28T18:18:19.949238Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /greet (active=False)"}
+{"timestamp": "2026-11-28T18:18:19.954253Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /noise_skill"}
+{"timestamp": "2026-11-28T18:18:19.955259Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:18:20.340483Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:18:20.661727Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:18:20.668259Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /greet"}
+{"timestamp": "2026-11-28T18:18:20.701801Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /reportbot (active=False)"}
+{"timestamp": "2026-11-28T18:18:20.756759Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /reportbot"}
+{"timestamp": "2026-11-28T18:18:20.777883Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /alpha (active=True)"}
+{"timestamp": "2026-11-28T18:18:20.808623Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /beta (active=False)"}
+{"timestamp": "2026-11-28T18:18:20.874107Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /gamma (active=False)"}
+{"timestamp": "2026-11-28T18:18:20.939298Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /alpha"}
+{"timestamp": "2026-11-28T18:18:21.005752Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill /beta active=True"}
+{"timestamp": "2026-11-28T18:18:21.281257Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:18:21.330340Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /tutor (active=False)"}
+{"timestamp": "2026-11-28T18:18:21.768874Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill /beta active=False"}
+{"timestamp": "2026-11-28T18:18:21.789686Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /beta"}
+{"timestamp": "2026-11-28T18:18:21.822989Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /gamma"}
+{"timestamp": "2026-11-28T18:18:22.059630Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /tutor"}
+{"timestamp": "2026-11-28T18:18:22.126152Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /tutor (active=False)"}
+{"timestamp": "2026-11-28T18:18:22.176860Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /tutor"}
+{"timestamp": "2026-11-28T18:18:22.316787Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:18:22.333160Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /alpha (active=False)"}
+{"timestamp": "2026-11-28T18:18:22.355337Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /beta (active=False)"}
+{"timestamp": "2026-11-28T18:18:22.462229Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /combined (active=True)"}
+{"timestamp": "2026-11-28T18:18:22.486785Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_AI] _handle_incoming_message | platform=telegram | user_id=tg1 | conversation_id=chat1 | content_len=16 | content_preview='/provider openai'"}
+{"timestamp": "2026-11-28T18:18:22.486785Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_AI] handle_message returned | command=None | reply_len=3"}
+{"timestamp": "2026-11-28T18:18:22.510315Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /alpha"}
+{"timestamp": "2026-11-28T18:18:22.530480Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /beta"}
+{"timestamp": "2026-11-28T18:18:22.549552Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /combined"}
+{"timestamp": "2026-11-28T18:18:22.550552Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:18:22.568441Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /always_on (active=True)"}
+{"timestamp": "2026-11-28T18:18:22.808749Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /always_on"}
+{"timestamp": "2026-11-28T18:18:22.815861Z", "level": "WARNING", "name": "errors.backend.providers.openai_base", "message": "[OpenAICompatibleProvider] 402 token-limit hit \u2014 retrying with reduced max_tokens=4096"}
+{"timestamp": "2026-11-28T18:18:22.844282Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:18:22.846286Z", "level": "INFO", "name": "errors.backend.api", "message": "AI router waiting for configuration | secret_ref='provider.openrouter.api_key' not yet stored \u2014 run the Wizard to activate"}
+{"timestamp": "2026-11-28T18:18:22.847282Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_AI] _handle_incoming_message | platform=telegram | user_id=tg1 | conversation_id=c2 | content_len=16 | content_preview='/persona default'"}
+{"timestamp": "2026-11-28T18:18:22.848283Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_AI] handle_message returned | command=persona | reply_len=26"}
+{"timestamp": "2026-11-28T18:18:30.746191Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-11-28T18:18:31.087102Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-11-28T18:18:31.103641Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-11-28T18:18:31.104626Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-11-28T18:18:31.105626Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-11-28T18:18:31.105626Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-11-28T18:18:31.105626Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-11-28T18:18:31.107136Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-11-28T18:18:31.107136Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-11-28T18:18:31.889575Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: git_learning"}
+{"timestamp": "2026-11-28T18:18:33.757340Z", "level": "INFO", "name": "errors.backend.git-learning", "message": "[GIT_LEARN] Completed scan of Primus | languages=['Python', 'HTML', 'JavaScript'] | frameworks=['FastAPI', 'Pydantic', 'Uvicorn']"}
+{"timestamp": "2026-11-28T18:18:33.765343Z", "level": "INFO", "name": "errors.backend.db", "message": "Initializing database at C:\\Users\\ashut\\Downloads\\Primus\\primus.db"}
+{"timestamp": "2026-11-28T18:18:33.772872Z", "level": "INFO", "name": "errors.backend.db", "message": "Database initialized successfully"}
+{"timestamp": "2026-11-28T18:30:01.663316Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-11-28T18:30:01.689413Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-11-28T18:30:01.699932Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-11-28T18:30:01.795235Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-11-28T18:30:01.795235Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-11-28T18:30:01.795235Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-11-28T18:30:01.796925Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-11-28T18:30:01.796925Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-11-28T18:30:01.797937Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-11-28T18:30:01.803940Z", "level": "INFO", "name": "errors.backend.db", "message": "Initializing database at C:\\Users\\ashut\\Downloads\\Primus\\primus.db"}
+{"timestamp": "2026-11-28T18:30:01.813069Z", "level": "INFO", "name": "errors.backend.db", "message": "Database initialized successfully"}
+{"timestamp": "2026-11-28T18:30:01.815723Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:30:01.816721Z", "level": "INFO", "name": "errors.backend.api", "message": "AI router waiting for configuration | secret_ref='provider.openrouter.api_key' not yet stored \u2014 run the Wizard to activate"}
+{"timestamp": "2026-11-28T18:30:01.816721Z", "level": "INFO", "name": "errors.backend.onboarding", "message": "[SETUP] started | user_id=u | conversation_id=c"}
+{"timestamp": "2026-11-28T18:30:01.817722Z", "level": "INFO", "name": "errors.backend.api", "message": "Provider setup applied \u2192 openai (model=gpt-4o)"}
+{"timestamp": "2026-11-28T18:30:01.818724Z", "level": "INFO", "name": "errors.backend.onboarding", "message": "[SETUP] applied | user_id=u | provider=openai | model=gpt-4o | persona=developer"}
+{"timestamp": "2026-11-28T18:30:01.818724Z", "level": "INFO", "name": "errors.backend.onboarding", "message": "[SETUP] started | user_id=u2 | conversation_id=c2"}
+{"timestamp": "2026-11-28T18:30:01.820231Z", "level": "INFO", "name": "errors.backend.api", "message": "Provider setup applied \u2192 ollama (model=llama3.2)"}
+{"timestamp": "2026-11-28T18:30:01.820231Z", "level": "INFO", "name": "errors.backend.onboarding", "message": "[SETUP] applied | user_id=u2 | provider=ollama | model=llama3.2 | persona=custom"}
+{"timestamp": "2026-11-28T18:30:01.821242Z", "level": "INFO", "name": "errors.backend.onboarding", "message": "[SETUP] started | user_id=u3 | conversation_id=c3"}
+{"timestamp": "2026-11-28T18:30:01.822247Z", "level": "INFO", "name": "errors.backend.onboarding", "message": "[SETUP] started | user_id=u5 | conversation_id=c5"}
+{"timestamp": "2026-11-28T18:30:09.994130Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-11-28T18:30:10.024646Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-11-28T18:30:10.036271Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-11-28T18:30:10.089895Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-11-28T18:30:10.089895Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-11-28T18:30:10.090894Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-11-28T18:30:10.090894Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-11-28T18:30:10.091894Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-11-28T18:30:10.091894Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-11-28T18:30:10.094899Z", "level": "INFO", "name": "errors.backend.db", "message": "Initializing database at C:\\Users\\ashut\\Downloads\\Primus\\primus.db"}
+{"timestamp": "2026-11-28T18:30:10.102988Z", "level": "INFO", "name": "errors.backend.db", "message": "Database initialized successfully"}
+{"timestamp": "2026-11-28T18:30:10.103987Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:30:10.104987Z", "level": "INFO", "name": "errors.backend.api", "message": "AI router waiting for configuration | secret_ref='provider.openrouter.api_key' not yet stored \u2014 run the Wizard to activate"}
+{"timestamp": "2026-11-28T18:30:10.112496Z", "level": "INFO", "name": "errors.backend.api", "message": "Active provider switched \u2192 openai (model=gpt-4o)"}
+{"timestamp": "2026-11-28T18:30:10.115509Z", "level": "INFO", "name": "errors.backend.api", "message": "Active provider switched \u2192 openrouter (model=anthropic/claude-sonnet-4-5)"}
+{"timestamp": "2026-11-28T18:30:10.312043Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /greet (active=False)"}
+{"timestamp": "2026-11-28T18:30:10.521983Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /greet"}
+{"timestamp": "2026-11-28T18:30:10.539788Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /reportbot (active=False)"}
+{"timestamp": "2026-11-28T18:30:10.562829Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /reportbot"}
+{"timestamp": "2026-11-28T18:30:10.580115Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /alpha (active=True)"}
+{"timestamp": "2026-11-28T18:30:10.599334Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /beta (active=False)"}
+{"timestamp": "2026-11-28T18:30:10.627611Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /gamma (active=False)"}
+{"timestamp": "2026-11-28T18:30:10.650802Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /alpha"}
+{"timestamp": "2026-11-28T18:30:10.677245Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill /beta active=True"}
+{"timestamp": "2026-11-28T18:30:10.875902Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill /beta active=False"}
+{"timestamp": "2026-11-28T18:30:10.893487Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /beta"}
+{"timestamp": "2026-11-28T18:30:10.911609Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /gamma"}
+{"timestamp": "2026-11-28T18:30:11.088531Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_AI] _handle_incoming_message | platform=telegram | user_id=tg1 | conversation_id=chat1 | content_len=16 | content_preview='/provider openai'"}
+{"timestamp": "2026-11-28T18:30:11.089532Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_AI] handle_message returned | command=None | reply_len=3"}
+{"timestamp": "2026-11-28T18:30:12.609022Z", "level": "INFO", "name": "errors.backend.db", "message": "Initializing database at C:\\Users\\ashut\\Downloads\\Primus\\primus.db"}
+{"timestamp": "2026-11-28T18:30:12.617147Z", "level": "INFO", "name": "errors.backend.db", "message": "Database initialized successfully"}
+{"timestamp": "2026-11-28T18:30:12.867977Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-11-28T18:30:12.895855Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-11-28T18:30:12.905933Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-11-28T18:30:12.956567Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-11-28T18:30:12.957081Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-11-28T18:30:12.958089Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-11-28T18:30:12.958089Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-11-28T18:30:12.959070Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-11-28T18:30:12.959070Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-11-28T18:30:12.961097Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:30:12.962099Z", "level": "INFO", "name": "errors.backend.api", "message": "AI router waiting for configuration | secret_ref='provider.openrouter.api_key' not yet stored \u2014 run the Wizard to activate"}
+{"timestamp": "2026-11-28T18:30:12.963099Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:30:12.985110Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /persist_test (active=False)"}
+{"timestamp": "2026-11-28T18:30:13.012101Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /persist_test"}
+{"timestamp": "2026-11-28T18:30:13.014102Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:30:13.015100Z", "level": "INFO", "name": "errors.backend.api", "message": "AI router waiting for configuration | secret_ref='provider.openrouter.api_key' not yet stored \u2014 run the Wizard to activate"}
+{"timestamp": "2026-11-28T18:30:13.022205Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:30:13.023205Z", "level": "INFO", "name": "errors.backend.api", "message": "AI router waiting for configuration | secret_ref='provider.openrouter.api_key' not yet stored \u2014 run the Wizard to activate"}
+{"timestamp": "2026-11-28T18:30:13.024204Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:30:13.025203Z", "level": "INFO", "name": "errors.backend.api", "message": "AI router waiting for configuration | secret_ref='provider.openrouter.api_key' not yet stored \u2014 run the Wizard to activate"}
+{"timestamp": "2026-11-28T18:30:13.026203Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:30:13.027203Z", "level": "INFO", "name": "errors.backend.api", "message": "AI router waiting for configuration | secret_ref='provider.openrouter.api_key' not yet stored \u2014 run the Wizard to activate"}
+{"timestamp": "2026-11-28T18:30:13.028203Z", "level": "INFO", "name": "errors.backend.api", "message": "Auto Mode \u2192 True"}
+{"timestamp": "2026-11-28T18:30:13.028203Z", "level": "INFO", "name": "errors.backend.api", "message": "Auto Mode \u2192 False"}
+{"timestamp": "2026-11-28T18:30:13.028203Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:30:13.046701Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /noise_skill (active=False)"}
+{"timestamp": "2026-11-28T18:30:13.128507Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /noise_skill"}
+{"timestamp": "2026-11-28T18:30:13.129513Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:30:13.227450Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:30:13.291842Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:30:13.427833Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:30:13.444713Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /tutor (active=False)"}
+{"timestamp": "2026-11-28T18:30:13.663851Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /tutor"}
+{"timestamp": "2026-11-28T18:30:13.681651Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /tutor (active=False)"}
+{"timestamp": "2026-11-28T18:30:13.709086Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /tutor"}
+{"timestamp": "2026-11-28T18:30:13.719741Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:30:13.735369Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /alpha (active=False)"}
+{"timestamp": "2026-11-28T18:30:13.754019Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /beta (active=False)"}
+{"timestamp": "2026-11-28T18:30:13.781646Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /combined (active=True)"}
+{"timestamp": "2026-11-28T18:30:13.804672Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /alpha"}
+{"timestamp": "2026-11-28T18:30:13.823394Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /beta"}
+{"timestamp": "2026-11-28T18:30:13.841681Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /combined"}
+{"timestamp": "2026-11-28T18:30:13.842682Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:30:13.859781Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /always_on (active=True)"}
+{"timestamp": "2026-11-28T18:30:14.054640Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /always_on"}
+{"timestamp": "2026-11-28T18:30:14.061637Z", "level": "WARNING", "name": "errors.backend.providers.openai_base", "message": "[OpenAICompatibleProvider] 402 token-limit hit \u2014 retrying with reduced max_tokens=4096"}
+{"timestamp": "2026-11-28T18:30:14.081995Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-11-28T18:30:14.084579Z", "level": "INFO", "name": "errors.backend.api", "message": "AI router waiting for configuration | secret_ref='provider.openrouter.api_key' not yet stored \u2014 run the Wizard to activate"}
+{"timestamp": "2026-11-28T18:30:14.084579Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_AI] _handle_incoming_message | platform=telegram | user_id=tg1 | conversation_id=c2 | content_len=16 | content_preview='/persona default'"}
+{"timestamp": "2026-11-28T18:30:14.085581Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_AI] handle_message returned | command=persona | reply_len=26"}
+{"timestamp": "2026-11-28T18:30:20.408719Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-11-28T18:30:20.719683Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-11-28T18:30:20.735190Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-11-28T18:30:20.737189Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-11-28T18:30:20.737189Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-11-28T18:30:20.738191Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-11-28T18:30:20.738191Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-11-28T18:30:20.739189Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-11-28T18:30:20.739189Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-11-28T18:30:21.486198Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: git_learning"}
+{"timestamp": "2026-11-28T18:30:22.714179Z", "level": "INFO", "name": "errors.backend.git-learning", "message": "[GIT_LEARN] Completed scan of Primus | languages=['Python', 'HTML', 'JavaScript'] | frameworks=['FastAPI', 'Pydantic', 'Uvicorn']"}
+{"timestamp": "2026-11-28T18:30:22.722186Z", "level": "INFO", "name": "errors.backend.db", "message": "Initializing database at C:\\Users\\ashut\\Downloads\\Primus\\primus.db"}
+{"timestamp": "2026-11-28T18:30:22.728191Z", "level": "INFO", "name": "errors.backend.db", "message": "Database initialized successfully"}
+{"timestamp": "2026-11-28T18:30:49.721416Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-11-28T18:30:49.845067Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-11-28T18:30:49.856261Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-11-28T18:30:49.907670Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-11-28T18:30:49.908667Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-11-28T18:30:49.908667Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-11-28T18:30:49.909668Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-11-28T18:30:49.909668Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-11-28T18:30:49.910668Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-11-28T18:30:49.912667Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_INIT] initialize_messaging | platforms_in_registry=['telegram']"}
+{"timestamp": "2026-11-28T18:30:49.913669Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Secret resolved: messaging.telegram.bot_token (key=MESSAGING_TELEGRAM_BOT_TOKEN)"}
+{"timestamp": "2026-11-28T18:30:49.913669Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_INIT] telegram \u2192 auto-enabled (secret present)"}
+{"timestamp": "2026-11-28T18:30:49.914669Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_INIT] Evaluating platform=telegram | has_secret_ref=True"}
+{"timestamp": "2026-11-28T18:30:49.915669Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Secret resolved: messaging.telegram.bot_token (key=MESSAGING_TELEGRAM_BOT_TOKEN)"}
+{"timestamp": "2026-11-28T18:30:49.915669Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_INIT] telegram \u2014 secret resolved | secret_ref=messaging.telegram.bot_token"}
+{"timestamp": "2026-11-28T18:30:49.916668Z", "level": "INFO", "name": "errors.backend.messaging.telegram", "message": "[TG_INIT] TelegramMessaging constructed | enabled=True | token_hint=\u2026R_TEST | allowed_users=all"}
+{"timestamp": "2026-11-28T18:30:49.916668Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_INIT] telegram \u2192 RUNNING"}
+{"timestamp": "2026-11-28T18:31:03.708812Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-11-28T18:31:03.855815Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-11-28T18:31:03.867918Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-11-28T18:31:03.924943Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-11-28T18:31:03.925939Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-11-28T18:31:03.925939Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-11-28T18:31:03.925939Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-11-28T18:31:03.927450Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-11-28T18:31:03.927450Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-11-28T18:31:03.929975Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_INIT] initialize_messaging | platforms_in_registry=['telegram']"}
+{"timestamp": "2026-11-28T18:31:03.931996Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Secret resolved: messaging.telegram.bot_token (key=MESSAGING_TELEGRAM_BOT_TOKEN)"}
+{"timestamp": "2026-11-28T18:31:03.932998Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_INIT] telegram \u2192 auto-enabled (secret present)"}
+{"timestamp": "2026-11-28T18:31:03.932998Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_INIT] Evaluating platform=telegram | has_secret_ref=True"}
+{"timestamp": "2026-11-28T18:31:03.935292Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Secret resolved: messaging.telegram.bot_token (key=MESSAGING_TELEGRAM_BOT_TOKEN)"}
+{"timestamp": "2026-11-28T18:31:03.935292Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_INIT] telegram \u2014 secret resolved | secret_ref=messaging.telegram.bot_token"}
+{"timestamp": "2026-11-28T18:31:03.936293Z", "level": "INFO", "name": "errors.backend.messaging.telegram", "message": "[TG_INIT] TelegramMessaging constructed | enabled=True | token_hint=\u2026R_TEST | allowed_users=all"}
+{"timestamp": "2026-11-28T18:31:03.937297Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_INIT] telegram \u2192 RUNNING"}
+{"timestamp": "2026-11-28T18:31:03.938289Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_INIT] initialize_messaging | platforms_in_registry=['telegram']"}
+{"timestamp": "2026-11-28T18:31:03.940814Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_INIT] telegram \u2192 DISABLED (no secret at 'messaging.telegram.bot_token')"}
+{"timestamp": "2026-11-28T18:31:21.697075Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-11-28T18:31:21.839632Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-11-28T18:31:21.851394Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-11-28T18:31:21.909036Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-11-28T18:31:21.910035Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-11-28T18:31:21.910544Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-11-28T18:31:21.911554Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-11-28T18:31:21.911554Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-11-28T18:31:21.911554Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-11-28T18:31:21.913564Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_INIT] initialize_messaging | platforms_in_registry=['telegram']"}
+{"timestamp": "2026-11-28T18:31:21.915564Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Secret resolved: messaging.telegram.bot_token (key=MESSAGING_TELEGRAM_BOT_TOKEN)"}
+{"timestamp": "2026-11-28T18:31:21.915564Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_INIT] telegram \u2192 auto-enabled (secret present)"}
+{"timestamp": "2026-11-28T18:31:21.916563Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_INIT] Evaluating platform=telegram | has_secret_ref=True"}
+{"timestamp": "2026-11-28T18:31:21.917563Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Secret resolved: messaging.telegram.bot_token (key=MESSAGING_TELEGRAM_BOT_TOKEN)"}
+{"timestamp": "2026-11-28T18:31:21.917563Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_INIT] telegram \u2014 secret resolved | secret_ref=messaging.telegram.bot_token"}
+{"timestamp": "2026-11-28T18:31:21.918563Z", "level": "INFO", "name": "errors.backend.messaging.telegram", "message": "[TG_INIT] TelegramMessaging constructed | enabled=True | token_hint=\u2026R_TEST | allowed_users=all"}
+{"timestamp": "2026-11-28T18:31:21.918563Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_INIT] telegram \u2192 RUNNING"}
+{"timestamp": "2026-11-28T18:31:21.918563Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_INIT] initialize_messaging | platforms_in_registry=['telegram']"}
+{"timestamp": "2026-11-28T18:31:21.921083Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_INIT] telegram \u2192 DISABLED (no secret at 'messaging.telegram.bot_token')"}

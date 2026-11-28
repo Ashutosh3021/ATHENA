@@ -29,6 +29,26 @@ ENV KEY     PROVIDER_OPENAI_API_KEY
 | `HOST` | `0.0.0.0` | Bind address for uvicorn |
 | `LOG_LEVEL` | `info` | Uvicorn log level (`debug`, `info`, `warning`, `error`) |
 | `PRIMUS_RELOAD` | `false` | Set to `true` to enable hot-reload (development only) |
+| `PRIMUS_OWNER_ID` | unset | Telegram user ID treated as owner (can run `/setup`) |
+| `PRIMUS_SETUP_CODE` | unset | Require `/claim <code>` before ownership is granted |
+| `PRIMUS_ALLOW_ALL_SETUP` | `false` | Set to `true` to let every user run `/setup` |
+
+---
+
+## Ownership & Setup
+
+Primus is multi-user: anyone who can message the bot can chat. Changing the
+shared provider/model/personality is limited to the owner.
+
+Owner resolution order:
+
+1. `PRIMUS_OWNER_ID` (recommended on Render)
+2. `config.json` → `{"owner": {"telegram_user_id": "..."}}`
+3. Trust-on-first-use: the first `/setup` becomes owner when neither an owner
+   nor `PRIMUS_SETUP_CODE` is set.
+
+With `PRIMUS_SETUP_CODE` set, a new user must send `/claim <code>` before
+`/setup` works. `PRIMUS_ALLOW_ALL_SETUP=true` removes the restriction entirely.
 
 ---
 
@@ -62,6 +82,12 @@ Set only the variables for platforms enabled in `config.json`.
 | `MESSAGING_GCHAT_CREDENTIALS_JSON` | `messaging.gchat.credentials_json` | Google Chat |
 | `MESSAGING_SMS_AUTH_TOKEN` | `messaging.sms.auth_token` | SMS / Twilio |
 | `MESSAGING_HA_TOKEN` | `messaging.ha.token` | Home Assistant |
+
+> **Token bootstrap:** a platform auto-enables when its token is present, even if
+> `config.json` says `enabled: false` (disable with `"auto_enable": false`). So
+> setting `MESSAGING_TELEGRAM_BOT_TOKEN` on Render is the only external step.
+> For self-hosted setups, `python scripts/bootstrap.py` validates the token with
+> `getMe`, writes `.secrets.env`, and flips `enabled: true`.
 
 ---
 

@@ -188,6 +188,17 @@ class AutoSetRequest(BaseModel):
     enabled: bool
 
 
+class OnboardingStartRequest(BaseModel):
+    user_id: str = "default"
+    conversation_id: str = "default"
+
+
+class OnboardingStepRequest(BaseModel):
+    text: str
+    user_id: str = "default"
+    conversation_id: str = "default"
+
+
 class CompactRequest(BaseModel):
     conversation_id: str = "default"
     force: bool = False
@@ -736,6 +747,36 @@ async def set_auto_endpoint(payload: AutoSetRequest) -> Dict[str, Any]:
     from backend.api import set_auto
     res = set_auto(payload.enabled)
     return {"success": True, **res}
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# PART 2c – In-chat onboarding (Telegram-native setup)
+# ─────────────────────────────────────────────────────────────────────────────
+
+@app.post("/api/onboarding/start", tags=["onboarding"])
+async def onboarding_start_endpoint(
+    payload: OnboardingStartRequest,
+) -> Dict[str, Any]:
+    """Begin the conversational setup flow (personality → provider → key → model)."""
+    from backend.onboarding import start
+
+    return await start(payload.user_id, payload.conversation_id)
+
+
+@app.post("/api/onboarding/step", tags=["onboarding"])
+async def onboarding_step_endpoint(
+    payload: OnboardingStepRequest,
+) -> Dict[str, Any]:
+    """Advance an in-progress setup flow with the user's reply."""
+    from backend.onboarding import maybe_handle_onboarding
+
+    res = await maybe_handle_onboarding(
+        payload.text, payload.user_id, payload.conversation_id
+    )
+    if res is None:
+        return {"handled": False}
+    res["handled"] = True
+    return res
 
 
 # ─────────────────────────────────────────────────────────────────────────────

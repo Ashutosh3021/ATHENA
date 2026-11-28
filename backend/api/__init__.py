@@ -19,7 +19,7 @@ from backend.providers.base import Message, ChatCompletion
 from backend.providers.manager import ProviderManager
 from backend.router import AIRouter
 from backend.router.auto_router import AutoRouter, TASK_CATEGORIES
-from backend.secrets import get_secret
+from backend.secrets import get_secret, set_secret
 from backend.exceptions import ConfigInvalidError, SecretNotFoundError
 from backend.lifecycle import get_module_registry, ModuleState
 from backend.logger import get_errors_logger
@@ -225,10 +225,36 @@ def initialize_messaging(config: Config) -> None:
         platform_config: dict = dict(getattr(config.messaging, name, {}) or {})
 
         if not platform_config.get("enabled", False):
-            _registry.set_disabled(name)
-            # Disabled platforms are the normal case — log at DEBUG level only
-            logger.info(f"[TG_INIT] {name} → DISABLED (not enabled in config)")
-            continue
+            # Env-var bootstrap: a stored token is enough to activate a platform,
+            # so `MESSAGING_TELEGRAM_BOT_TOKEN` is the only required external step.
+            secret_ref = platform_config.get("secret_ref")
+            auto_enable = platform_config.get("auto_enable", True)
+            if auto_enable and secret_ref:
+                try:
+                    token = get_secret(secret_ref)
+                    if not (token or "").strip():
+                        raise SecretNotFoundError(secret_ref)
+                    platform_config["bot_token"] = token
+                    platform_config["enabled"] = True
+                    logger.info(
+                        f"[TG_INIT] {name} → auto-enabled (secret present)"
+                    )
+                except SecretNotFoundError:
+                    _registry.set_disabled(name)
+                    logger.info(
+                        f"[TG_INIT] {name} → DISABLED (no secret at {secret_ref!r})"
+                    )
+                    continue
+                except Exception as exc:
+                    _registry.set_disabled(name)
+                    logger.warning(
+                        f"[TG_INIT] {name} → DISABLED (secret read failed: {exc})"
+                    )
+                    continue
+            else:
+                _registry.set_disabled(name)
+                logger.info(f"[TG_INIT] {name} → DISABLED (not enabled in config)")
+                continue
 
         logger.info(
             f"[TG_INIT] Evaluating platform={name} | "
@@ -328,6 +354,24 @@ async def _handle_incoming_message(msg: IncomingMessage) -> str:
     try:
         result = await handle_message(msg.content, msg.user_id, msg.conversation_id)
         content = result.get("content", "") if isinstance(result, dict) else str(result)
+
+        if isinstance(result, dict) and result.get("delete_source"):
+            message_id = (msg.metadata or {}).get("message_id")
+            platform = _messaging_platforms.get(msg.platform)
+            if message_id is not None and platform is not None:
+                try:
+                    deleted = await platform.delete_message(
+                        msg.conversation_id, message_id
+                    )
+                    logger.info(
+                        f"[TG_DELETE] source message deletion | "
+                        f"message_id={message_id} | deleted={deleted}"
+                    )
+                except Exception as exc:
+                    logger.warning(
+                        f"[TG_DELETE] could not delete source message: {exc}"
+                    )
+
         if isinstance(result, dict) and result.get("command"):
             # Commands (provider/model/persona/compact/skill-maker) are replies too.
             _metrics.increment("telegram.replies_sent", {"platform": msg.platform})
@@ -510,6 +554,69 @@ def set_auto(enabled: bool) -> dict:
         "auto_enabled": _auto_enabled,
         "provider": _current_provider,
         "model": model,
+    }
+
+
+def get_provider_secret_ref(name: str) -> str | None:
+    """Return the configured secret_ref for a provider (None for keyless)."""
+    if _manager is None:
+        return None
+    cfg = _manager.get_provider_config((name or "").strip().lower())
+    return (cfg or {}).get("secret_ref")
+
+
+def apply_provider_setup(name: str, model: str, api_key: str | None = None) -> dict:
+    """
+    Apply a complete provider setup in one step (used by in-chat onboarding).
+
+    Stores the key (if supplied), enables the provider, sets its model,
+    switches the active provider, rebuilds the router, and persists the
+    runtime state.  Raises ConfigInvalidError / SecretNotFoundError on failure.
+    """
+    global _current_provider, _router
+
+    name = (name or "").strip().lower()
+    model = (model or "").strip()
+
+    if _manager is None:
+        raise ConfigInvalidError("Provider manager not initialised.")
+    if name not in _manager.get_providers():
+        raise ConfigInvalidError(
+            f"Unknown provider: {name}. "
+            f"Available providers: {list(_manager.get_providers().keys())}"
+        )
+    if not _manager.is_model_available(name, model):
+        raise ConfigInvalidError(
+            f"Model not available for provider {name}: {model!r}. "
+            f"Available: {_manager.available_models(name)}"
+        )
+
+    cfg = _manager.get_provider_config(name) or {}
+    ref = cfg.get("secret_ref")
+
+    if api_key:
+        if not ref:
+            raise ConfigInvalidError(f"Provider {name} does not use an API key.")
+        set_secret(ref, api_key)
+
+    _manager.set_enabled(name, True)
+    _manager.set_default_model(name, model)
+    _current_provider = name
+
+    api_key_value = "not-required"
+    if ref:
+        api_key_value = get_secret(ref)
+
+    _router = AIRouter(name, api_key_value, model)
+    _registry.set_running("router")
+    _persist_state()
+
+    logger.info(f"Provider setup applied → {name} (model={model})")
+    return {
+        "provider": name,
+        "model": model,
+        "auto_enabled": _auto_enabled,
+        "configured": _manager.is_configured(name),
     }
 
 
@@ -1367,6 +1474,13 @@ async def handle_message(text: str, user_id: str, conversation_id: str) -> dict:
     command results also carry ``command``/``ok``; chat/skill results carry
     ``model``/``provider``/``usage``/``route``.
     """
+    # 0. In-chat setup (/setup, /start, or an active onboarding session).
+    from backend.onboarding import maybe_handle_onboarding
+
+    onboarded = await maybe_handle_onboarding(text, user_id, conversation_id)
+    if onboarded is not None:
+        return onboarded
+
     # 1. Multi-provider commands.
     matched, cmd = handle_command(text)
     if matched:
@@ -1515,6 +1629,8 @@ __all__ = [
     "set_provider",
     "set_model",
     "set_auto",
+    "get_provider_secret_ref",
+    "apply_provider_setup",
     "get_providers_info",
     "get_models_info",
     "get_capabilities",

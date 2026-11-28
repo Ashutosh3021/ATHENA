@@ -163,7 +163,10 @@ class TelegramMessaging(BaseMessaging):
             conversation_id=chat_id,
             content=text,
             platform="telegram",
-            metadata={"chat": message["chat"]},
+            metadata={
+                "chat": message["chat"],
+                "message_id": message.get("message_id"),
+            },
         )
 
         if self.message_handler is None:
@@ -331,3 +334,44 @@ class TelegramMessaging(BaseMessaging):
                 f"[TG_ERROR] sendMessage unexpected error | "
                 f"chat_id={msg.conversation_id}"
             )
+
+    async def delete_message(self, conversation_id: str, message_id) -> bool:
+        """
+        Delete a message from the chat (used to remove captured API keys).
+
+        Best-effort: Telegram may refuse to delete a user's message in a
+        private chat depending on permissions.  Failure is logged, never raised.
+        """
+        if not self.enabled or not self.bot_token or message_id is None:
+            return False
+
+        logger.info(
+            f"[TG_DELETE] deleteMessage request | "
+            f"chat_id={conversation_id} | message_id={message_id}"
+        )
+        try:
+            async with httpx.AsyncClient(timeout=15) as client:
+                response = await client.post(
+                    f"{self.base_url}/deleteMessage",
+                    params={
+                        "chat_id": conversation_id,
+                        "message_id": message_id,
+                    },
+                )
+            ok = False
+            try:
+                ok = bool(response.json().get("ok", False))
+            except Exception:
+                ok = False
+            logger.info(
+                f"[TG_DELETE] deleteMessage response | "
+                f"status={response.status_code} | ok={ok} | "
+                f"body={response.text[:200]}"
+            )
+            return ok
+        except Exception:
+            logger.exception(
+                f"[TG_DELETE] deleteMessage failed | "
+                f"chat_id={conversation_id} | message_id={message_id}"
+            )
+            return False

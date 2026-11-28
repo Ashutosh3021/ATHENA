@@ -59,3 +59,12 @@ class BaseMessaging(ABC):
     async def send_message(self, msg: OutgoingMessage):
         """Send a message through the platform."""
         pass
+
+    async def delete_message(self, conversation_id: str, message_id) -> bool:
+        """
+        Delete a previously received message from the chat.
+
+        Default is a no-op (the platform does not support deletion).
+        Telegram overrides this to remove sensitive messages such as API keys.
+        """
+        return False
