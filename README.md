@@ -274,7 +274,8 @@ One active persona for **all** interfaces (REST and Telegram). Each persona is a
 System Prompt · Prompt Rules · Behavior · Response Style · Constraints
 ```
 
-- 9 built-in presets (default, analyst, critic, tutor, coach, pirate, assistant, researcher, custom).
+- 15 built-in presets: default, developer, architect, critic, devils-advocate, teacher, researcher, minimal, explain, analyst, jarvis, friday, ultron, edith, vision — plus `custom`.
+- Film-inspired presets: **J.A.R.V.I.S.** (composed strategic ops), **F.R.I.D.A.Y.** (fast tactical co-pilot), **ULTRON** (ruthless architecture), **E.D.I.T.H.** (clinical HUD), and **V.I.S.I.O.N.** (composite of all four; intentionally denser and token-heavier).
 - `/persona <preset>` switches; `/persona <any free text>` sets a **custom** persona.
 - The persona text is injected into every prompt the Context Engine assembles.
 - `/persona` shows the active persona; `/setup` lets you pick one during onboarding.

@@ -307,11 +307,19 @@ Storage principle: **store conclusions, not raw data.**
 
 One **global** persona applies to every interface (REST, Telegram, Dashboard).
 Personas live in `backend/persona.py` as `PERSONA_PRESETS` — a dictionary of
-9 built-in presets, each a structured 5-field definition:
+15 built-in presets, each a structured 5-field definition:
 
 ```
 System Prompt · Prompt Rules · Behavior · Response Style · Constraints
 ```
+
+Presets: `default`, `developer`, `architect`, `critic`, `devils-advocate`,
+`teacher`, `researcher`, `minimal`, `explain`, `analyst`, `jarvis`, `friday`,
+`ultron`, `edith`, `vision`. The last five are film-inspired:
+J.A.R.V.I.S. (composed strategic operations), F.R.I.D.A.Y. (fast tactical
+co-pilot), ULTRON (ruthless architectural critique), E.D.I.T.H. (clinical HUD
+telemetry), and V.I.S.I.O.N. (composite of all four, deliberately denser and
+token-heavier).
 
 State:
 
