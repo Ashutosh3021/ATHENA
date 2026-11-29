@@ -1,7 +1,7 @@
 # Command Reference
 
-Primus accepts slash-commands from **every** interface — REST (`POST /api/chat`),
-Telegram (bot), and the Chat page. All commands route through the single runtime
+Primus accepts slash-commands from **every** interface — REST (`POST /api/chat`)
+and Telegram (bot). All commands route through the single runtime
 `backend.api.handle_message`, so behavior is identical everywhere.
 
 > Commands that need no arguments (e.g. `/list-skills`) still work when sent as
@@ -12,7 +12,7 @@ Telegram (bot), and the Chat page. All commands route through the single runtime
 ## Setup
 
 ### `/setup`
-Start the in-chat setup flow. Works from Telegram, the Chat page, or REST.
+Start the in-chat setup flow. Works from Telegram or REST.
 
 ```
 /setup

@@ -103,7 +103,7 @@ def verify_structure() -> None:
 
     pages_dir = ROOT / "pages"
     check("No stale pages/ directory", not pages_dir.exists(),
-          "pages/ still present — static pages were removed")
+          "" if not pages_dir.exists() else "pages/ still present — static pages were removed")
 
 
 # ─────────────────────────────────────────────────────────────────────────────

@@ -65,7 +65,7 @@ async def startup_async() -> Config:
 
     # ── Config ────────────────────────────────────────────────────────────────
     # A missing config.json on a first-time deploy is non-fatal: we proceed
-    # with no config so the Wizard can POST /api/config/apply later.
+    # with no config so /setup or POST /api/config/apply can configure it.
     logger.info("Loading configuration…")
     config: Config | None = None
     try:
@@ -75,7 +75,7 @@ async def startup_async() -> Config:
     except ConfigNotFoundError:
         logger.info(
             "config.json not found — server starting unconfigured. "
-            "Open the Wizard to create a configuration."
+            "Run /setup from Telegram or POST /api/config/apply."
         )
     except Exception as exc:
         logger.error(f"Failed to load configuration: {exc}", exc_info=True)
@@ -95,7 +95,7 @@ async def startup_async() -> Config:
     if not CONFIG_PATH.exists():
         logger.warning("config.json not found — first-time deploy or data missing")
     if not SECRETS_PATH.exists():
-        logger.warning(".secrets.env not found — secrets set via Wizard will not survive restart")
+        logger.warning(".secrets.env not found — secrets set via /setup will not survive restart")
     if not DB_PATH.exists():
         logger.warning("primus.db not found — memory and skills will be empty")
 

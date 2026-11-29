@@ -16,7 +16,7 @@ Read path (get_secret):
   Priority:
     1. os.environ  — covers Render dashboard env vars (PROVIDER_GEMINI_API_KEY,
                      MESSAGING_TELEGRAM_BOT_TOKEN, etc.) set before process start.
-    2. SECRETS_PATH (.secrets.env) — values written by set_secret() / Wizard.
+    2. SECRETS_PATH (.secrets.env) — values written by set_secret() / /setup.
     3. ENV_PATH (.env) — legacy / developer override.
   get_secret() reloads both files with override=False before each lookup so
   values added by set_secret() in the same process are always visible.

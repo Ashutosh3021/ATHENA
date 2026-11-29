@@ -5,7 +5,7 @@ Every optional module lives in exactly one of three states:
 
   DISABLED              – not enabled in config; nothing to do.
   WAITING_FOR_CONFIG    – enabled, but a required secret is missing;
-                          initialization deferred until Wizard supplies it.
+                          initialization deferred until /setup supplies it.
   RUNNING               – enabled, secret present, fully initialized.
 
 The ModuleRegistry is a process-level singleton.  startup.py and api/__init__.py

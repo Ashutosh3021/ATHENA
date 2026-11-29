@@ -1,7 +1,7 @@
 """
 HTTP server for Primus backend.
 
-Exposes FastAPI endpoints consumed by the Wizard, Ledger, and Dashboard.
+Exposes FastAPI endpoints consumed by the Telegram bot and any REST client.
 All business logic lives in backend/api/__init__.py — this module is
 purely the HTTP transport layer.
 """
@@ -117,7 +117,7 @@ async def lifespan(app: FastAPI):
             if p["status"] == "pending":
                 p["status"] = "skipped"
         # Do NOT re-raise: let the server start so /health returns 200 and
-        # the Wizard can POST /api/config/apply to recover.
+        # /setup or POST /api/config/apply can recover it.
 
     yield
 
@@ -318,7 +318,7 @@ async def heartbeat() -> Dict[str, Any]:
 @app.get("/api/status", tags=["status"])
 async def api_status() -> Dict[str, Any]:
     """
-    Full backend status for the Ledger dashboard.
+    Full backend status for dashboards and monitoring clients.
     Returns provider, model, module states, health, metrics, uptime.
     """
     from backend.api import get_health_status, get_metrics, get_diagnostics
@@ -494,13 +494,13 @@ async def diagnostics() -> Dict[str, Any]:
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# PART 2 – Configuration endpoints (Wizard integration)
+# PART 2 – Configuration endpoints (setup integration)
 # ─────────────────────────────────────────────────────────────────────────────
 
 @app.post("/api/config/validate", tags=["config"])
 async def validate_config_endpoint(payload: ConfigSubmitRequest) -> Dict[str, Any]:
     """
-    Validate a config dict sent by the Wizard.
+    Validate a config dict sent by a setup client.
     Returns { valid: bool, errors: list[str] }.
     """
     errors: List[str] = []
@@ -517,9 +517,9 @@ async def validate_config_endpoint(payload: ConfigSubmitRequest) -> Dict[str, An
 @app.post("/api/config/apply", tags=["config"])
 async def apply_config(payload: ConfigSubmitRequest) -> Dict[str, Any]:
     """
-    Write config.json from the Wizard and trigger a module re-initialisation.
+    Write config.json from a setup client and trigger a module re-initialisation.
 
-    The Wizard calls this after the user completes the setup flow.
+    /setup and REST clients call this after the setup flow completes.
     Returns { success: bool, errors: list[str], progress: list }.
     """
     errors: List[str] = []
@@ -584,7 +584,7 @@ async def apply_config(payload: ConfigSubmitRequest) -> Dict[str, Any]:
             logger.error(f"apply_config: start_messaging failed: {exc}", exc_info=True)
             errors.append(f"messaging start: {exc}")
 
-        # Attach per-module lifecycle states so the Wizard can show them
+        # Attach per-module lifecycle states so clients can show them
         module_states = get_module_states()
         for p in progress:
             state = module_states.get(p["step"])
@@ -607,7 +607,7 @@ async def apply_config(payload: ConfigSubmitRequest) -> Dict[str, Any]:
 @app.get("/api/config", tags=["config"])
 async def get_config() -> Dict[str, Any]:
     """
-    Return the current config.json including the _wizard_state snapshot.
+    Return the current config.json including the legacy setup snapshot.
 
     Secret values are never stored in config.json (they go to the keyring),
     so no stripping is required beyond removing any accidentally persisted
@@ -620,7 +620,7 @@ async def get_config() -> Dict[str, Any]:
     # Strip any accidental secret value that should be in the keyring only
     if "provider" in data:
         data["provider"].pop("api_key", None)
-    # Scrub any secret-looking keys from _wizard_state as a safety belt
+    # Scrub any secret-looking keys from the legacy setup snapshot as a safety belt
     _SECRET_KEYS = {
         "apiKey", "tgToken", "dcToken", "waToken",
         "emailPass", "gchatJson", "smsAuthToken", "haToken",
@@ -651,7 +651,7 @@ async def check_secret_endpoint(secret_ref: str) -> Dict[str, Any]:
     Check whether a secret is stored — returns {exists: bool}.
     The secret VALUE is never returned.
 
-    Used by the Wizard's Restore flow to determine whether an API key
+    Used by setup restore flows to determine whether an API key
     is already present so it can show "Key stored — no need to re-enter."
     """
     try:
@@ -1082,7 +1082,7 @@ async def delete_skill_endpoint(name: str) -> Dict[str, Any]:
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# PART 4 – Ledger / Dashboard data endpoints
+# PART 4 – Dashboard / metrics data endpoints
 # ─────────────────────────────────────────────────────────────────────────────
 
 @app.get("/api/jobs", tags=["jobs"])

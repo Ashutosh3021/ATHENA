@@ -239,7 +239,7 @@ async def _run_recovery_cycle() -> None:
     if not _config_available():
         logger.info(
             "[TRIGGER] config.json not present — skipping recovery "
-            "(complete the Wizard first)"
+            "(run /setup first)"
         )
         return
 

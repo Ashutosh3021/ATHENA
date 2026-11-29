@@ -3,15 +3,14 @@ In-chat onboarding for Primus.
 
 This module owns the conversational setup flow so a user can configure
 Primus from Telegram (or any interface that reaches the single runtime)
-instead of the web Wizard:
+instead of a separate web UI:
 
     personality -> provider -> API key -> model -> confirm -> apply
 
 Design notes
 ------------
 * It is interface-agnostic: ``maybe_handle_onboarding`` is called from
-  ``backend.api.handle_message``, so Telegram, REST, and the Chat page all
-  behave identically.
+  ``backend.api.handle_message``, so Telegram and REST behave identically.
 * Sessions are keyed by ``(user_id, conversation_id)`` and kept in memory.
   They are intentionally not persisted: an interrupted setup simply restarts
   with ``/setup``.

@@ -24,12 +24,14 @@ pip install -r requirements.txt
 #    Create .env in the project root:
 echo PROVIDER_OLLAMA_API_KEY=not-required > .env
 
-# 5. Verify config.json exists (default ships with the repo)
-#    Or run the Wizard to generate one:
-#    Open pages/Wizard/wizard.html in a browser
+# 5. Bootstrap the Telegram bot token (one time)
+python scripts/bootstrap.py
+#    Alternative: set MESSAGING_TELEGRAM_BOT_TOKEN; Telegram auto-enables.
 
 # 6. Start the backend
 python main.py
+
+# 7. In Telegram: /start, then /setup
 ```
 
 The server starts at http://localhost:8000.
@@ -39,7 +41,7 @@ The server starts at http://localhost:8000.
 | URL | Purpose |
 |---|---|
 | `http://localhost:8000/health` | Quick health check |
-| `http://localhost:8000/api/status` | Full status (Ledger uses this) |
+| `http://localhost:8000/api/status` | Full status (provider, model, memory, jobs) |
 | `http://localhost:8000/api/dashboard` | Aggregated metrics (uptime, jobs, AI, Telegram, errors, memory) |
 | `http://localhost:8000/api/git-learning/scan` | Scan repo and save to Project memory |
 | `http://localhost:8000/api/automation/workflows` | List built-in automation workflows |
@@ -56,17 +58,12 @@ The server starts at http://localhost:8000.
 Full endpoint reference: [Docs/API.md](./API.md). Slash-command reference:
 [Docs/COMMANDS.md](./COMMANDS.md).
 
-### Opening the frontend pages
+### Interfaces
 
-The HTML pages are static files. Open them directly in a browser:
+Primus has no bundled web UI. Use:
 
-- `pages/Wizard/index.html` — first-time setup
-- `pages/ledger/index.html` — live dashboard (backend must be running)
-- `pages/Dashbord/index.html` — promotional / marketing page with metrics panel
-
-The Wizard and Ledger connect to `window.location.origin` by default.
-Set `window.PRIMUS_API_URL` before the page scripts run if the backend
-is on a different host/port.
+- **Telegram** — chat, `/setup`, `/claim`, commands, notifications
+- **REST** — `http://localhost:8000/api/docs` (Swagger) for every endpoint
 
 ---
 
@@ -209,8 +206,8 @@ On SIGTERM (Render stops the service), the lifespan context manager:
 | Symptom | Cause | Fix |
 |---|---|---|
 | `SecretNotFoundError` | Missing env var | Add the variable to `.env` or Render dashboard |
-| `ConfigNotFoundError` | `config.json` missing | Run the Wizard or copy the default file |
-| `ConfigVersionError` | Config written by newer Primus | Regenerate via the Wizard |
+| `ConfigNotFoundError` | `config.json` missing | Copy the default file from the repo |
+| `ConfigVersionError` | Config written by newer Primus | Restore the default config, then `/setup` |
 | Port already in use | Another process on 8000 | Set `PORT=8001` in environment |
 | Ollama not found | Ollama not running | Run `ollama serve` before starting Primus |
 | Database locked | Multiple processes | Only one `python main.py` process at a time |

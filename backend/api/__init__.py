@@ -128,13 +128,13 @@ def initialize_router(config: Config) -> None:
             f"configured_providers={_manager.configured_providers()}"
         )
     except SecretNotFoundError:
-        # Expected on first deploy or before Wizard is run — not an error.
+        # Expected on first deploy or before /setup runs — not an error.
         _router = None
         _registry.set_waiting("router", cur_cfg.get("secret_ref"))
         logger.info(
             f"AI router waiting for configuration | "
             f"secret_ref={cur_cfg.get('secret_ref')!r} not yet stored — "
-            "run the Wizard to activate"
+            "run /setup to activate"
         )
     except ConfigInvalidError as exc:
         # Unknown provider name — this IS a real config error.
@@ -422,7 +422,7 @@ async def chat_stream(messages, temperature=0.7, max_tokens=None, **kwargs):
                 f"Missing secret: {missing}"
             )
         raise ConfigInvalidError(
-            "AI router not initialised. Complete the Wizard first."
+            "AI router not initialised. Run /setup first."
         )
     async for chunk in _router.chat_stream(messages, temperature, max_tokens, **kwargs):
         yield chunk
@@ -811,7 +811,7 @@ async def route_chat(
                 f"Missing secret: {missing}"
             )
         raise ConfigInvalidError(
-            "AI router not initialised. Complete the Wizard first."
+            "AI router not initialised. Run /setup first."
         )
 
     completion = await _router.chat(messages, temperature, max_tokens, **kwargs)

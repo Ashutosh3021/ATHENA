@@ -4,7 +4,7 @@ Curated model catalog for every supported Primus provider.
 Used for:
   * validating a user-selected model (requirement: NO fuzzy matching —
     an unknown model must be rejected with a clear "available models" list)
-  * populating the Wizard's per-provider model selector
+  * populating the per-provider model selector in /setup
   * providing sensible defaults per provider
   * rule-based auto routing (see backend/router/auto_router.py)
 

@@ -2,7 +2,7 @@
 
 Primus exposes a FastAPI server. Interactive docs are available at
 `/api/docs` (Swagger) and `/api/redoc` (ReDoc). All endpoints return structured
-JSON. This document is the canonical list of every endpoint in v1.3.0.
+JSON. This document is the canonical list of every endpoint in v1.3.1.
 
 > Every chat/messaging path funnels through the single runtime
 > `backend.api.handle_message`. There is no interface-specific AI logic.
@@ -126,14 +126,24 @@ Skill architecture: see `Docs/ARCHITECTURE.md` §6b.
 
 ---
 
-## Frontend ↔ Backend Contract
+## Onboarding
 
-| Page | Endpoints used |
+| Method | Path | Description |
+|---|---|---|
+| POST | `/api/onboarding/start` | Start the setup flow `{ "user_id", "conversation_id" }` |
+| POST | `/api/onboarding/step` | Advance the flow with `{ "text", "user_id", "conversation_id" }` |
+
+The same flow is reachable from chat with `/setup`. Steps: personality → provider
+→ API key → model → confirm. Secrets are stored through `/api/secrets/set`
+semantics and never written to `config.json`.
+
+---
+
+## Client ↔ Backend Contract
+
+| Client | Endpoints used |
 |---|---|
-| Wizard (`pages/Wizard`) | `/api/config/apply`, `/api/secrets/set`, `/health` (poll `startup_done`) |
-| Ledger (`pages/ledger`) | `/api/status`, `/api/jobs`, `/api/dashboard` (auto-refresh 30s) |
-| Chat (`pages/chat`) | `/api/chat`, `/api/personas`, `/api/skills`, `/api/status` |
-| Promotional (`pages/Dashbord`) | `/api/status`, `/api/dashboard` (auto-refresh 30s) |
-
-All pages default to `window.location.origin` and honour
-`window.PRIMUS_API_URL` when the backend is on a different host/port.
+| Telegram bot | `/api/chat` (via `handle_message`), `/setup`, `/claim`, notifications |
+| In-chat setup | `/api/onboarding/start`, `/api/onboarding/step` |
+| Scripts / CI | `/api/chat`, `/api/config/apply`, `/api/secrets/set`, `/health` |
+| Monitoring | `/api/status`, `/api/jobs`, `/api/dashboard`, `/api/metrics` |

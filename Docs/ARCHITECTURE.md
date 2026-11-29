@@ -495,7 +495,7 @@ Workflows are either built-in by name (`git_status`, `python_env_info`, `project
 
 The Desktop Agent runs terminal and Docker access on the user's real machine — it must prove it's actually the user's device before the cloud backend grants it those tools. Without this, anything that can reach the backend's network endpoint could impersonate a desktop agent and get local code execution.
 
-**v1 approach:** pairing code, generated once by the Wizard/backend and entered into the desktop agent on first run — same pattern as pairing a smart TV or a CLI tool with a web account.
+**v1 approach:** pairing code, generated once by the backend and entered into the desktop agent on first run — same pattern as pairing a smart TV or a CLI tool with a web account.
 
 ```
 Backend generates short-lived pairing code
@@ -516,9 +516,10 @@ Device tokens are revocable individually (lost laptop, compromised machine) with
 ## 12. Module Boundaries (for repo structure)
 
 ```
-/promotional-dashboard      # static marketing site (pages/Dashbord/index.html) — connects to /health + /api/dashboard
-/wizard-dashboard           # form flow → writes config.json + writes secrets via secrets client (pages/Wizard/index.html)
-/ledger-dashboard           # live metrics dashboard (pages/ledger/index.html)
+/interfaces
+  /telegram                 # long-polling bot: chat, /setup, /claim, notifications
+  /rest                     # FastAPI endpoints (/api/chat, /api/config, /api/onboarding/*)
+  /scripts/bootstrap.py     # one-time bot-token bootstrap (getMe → .secrets.env)
 /backend
   /providers                # one file per AI provider, all implement AIProvider + capabilities
   /messaging                # one file per platform, all normalize to common shape
@@ -606,7 +607,7 @@ backend.api.handle_message(text, user_id, conversation_id) -> dict
 
 - **REST** (`/api/chat`) → `chat_endpoint` → `handle_message`
 - **Telegram** (long-polling bot) → `IncomingMessage` → `_handle_incoming_message` → `handle_message`
-- **Dashboards** (Chat, Ledger, Wizard, Promotional) → `fetch('/api/chat')` → same path
+- **Onboarding** (`/setup`, `/claim`) → `backend.onboarding` → same dispatcher
 
 `handle_message` dispatches slash-commands (provider, model, auto, persona,
 compact, skill-maker, skills) and otherwise builds context + routes to the AI

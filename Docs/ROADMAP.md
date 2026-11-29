@@ -66,12 +66,12 @@ Every phase ends with something runnable and demoable, not just code that compil
 
 ---
 
-## Phase 6 — Wizard Dashboard
+## Phase 6 — In-chat Setup
 **Depends on:** Phase 1–5 (needs to know the real config shape)
-- One-question-at-a-time flow: provider → key → model → Telegram → memory → tools
-- API keys and tokens are written to the secrets store (§2a), never into `config.json` — the wizard writes a `secret_ref`, not the raw value
-- Writes valid `config.json` (with `version: 1`) matching the schema from Phase 0
-- **Milestone:** a fresh user with zero config can go from "nothing" to "working Telegram bot" through the wizard alone, no manual file editing, and their API key never appears in plain text anywhere on disk
+- One-question-at-a-time flow in Telegram: personality → provider → key → model
+- API keys and tokens are written to the secrets store (§2a), never into `config.json` — `/setup` writes a `secret_ref`, not the raw value
+- Writes valid `config.json` matching the schema from Phase 0
+- **Milestone:** a fresh user with zero config can go from "nothing" to "working Telegram bot" with `/setup` alone, no manual file editing, and their API key never appears in plain text anywhere on disk
 
 ---
 
@@ -138,10 +138,10 @@ Desktop tools (terminal, filesystem, git, python, ollama, docker) are fully impl
 
 ---
 
-## Phase 13 — Promotional Dashboard
+## Phase 13 — Marketing Site (external)
 **Depends on:** everything above having at least a v1 (no point marketing vaporware)
-- Static site: features, docs, install guide, screenshots, live demo link
-- **Milestone:** a stranger can land on the site, understand the project in under a minute, and follow install instructions successfully
+- Marketing lives outside this repo; README is the canonical project page
+- **Milestone:** a stranger can read the README, understand the project in under a minute, and follow install instructions successfully
 
 ---
 
@@ -155,16 +155,26 @@ These phases were delivered as a cohesive release on top of the Phase 0–10 bas
 - **Global Persona** — 5-field presets + custom persona in `backend/persona.py`;
   injected into the Prompt Builder. Depends on: Phase 9.
 - **Skills System** — `SkillManager` (create/invoke/import/export/delete) in
-  `backend/skills.py`; conversational `/skill-maker` wizard; Skill Manager UI.
+  `backend/skills.py`; conversational `/skill-maker` wizard.
   Depends on: Phase 9.
 - **Context Engine v2** — live `backend/context/` engine + `PromptBuilder`,
   `/compact`. Depends on: Phase 3, Phase 8.
-- **Unified Runtime + Chat Page** — single `handle_message` dispatcher;
-  `pages/chat/index.html`. Depends on: all of the above.
+- **Unified Runtime** — single `handle_message` dispatcher shared by REST and
+  Telegram. Depends on: all of the above.
 
-**Milestone:** switching provider/persona/skill from REST, Telegram, or the
-Dashboard produces identical behavior (verified by `test/test_commands.py`);
-the Dashboard exposes real status for every subsystem.
+**Milestone:** switching provider/persona/skill from REST or Telegram produces
+identical behavior (verified by `test/test_commands.py`).
+
+---
+
+## v1.3.1 (shipped)
+
+- **Token bootstrap** — `MESSAGING_TELEGRAM_BOT_TOKEN` auto-enables Telegram;
+  `scripts/bootstrap.py` validates via `getMe` and stores the token.
+- **Owner gate** — `/claim <code>` binds the owner; `/setup` is owner-only unless
+  `PRIMUS_ALLOW_ALL_SETUP=true`. Everyone can chat.
+- **Cleanup** — removed the static `pages/` tree; Telegram and REST are the only
+  interfaces.
 
 ---
 
@@ -199,16 +209,16 @@ the Dashboard exposes real status for every subsystem.
 1 AI Routing ───────▶ 11 Multi-Provider Manager (v1.3.0)
 2 Backend Core
 3 Memory ──────────┐
-4 Tools ────────────┼──▶ 5 Messaging (Telegram) ──▶ 6 Wizard
+4 Tools ────────────┼──▶ 5 Messaging (Telegram) ──▶ 6 In-chat Setup
                     │
                     └──▶ 7 Jobs
 8 Git Learning ──▶ 9 Context Engine ──▶ 12 Global Persona (v1.3.0)
                                 ├────▶ 13 Skills System (v1.3.0)
-                                └────▶ 14 Unified Runtime + Chat (v1.3.0)
+                                └────▶ 14 Unified Runtime (v1.3.0)
 10 Desktop Agent (Auth ──▶ v2.0.0)
 11a More Messaging Platforms (v1.4.0+)
 12a Browser Automation (v2.0.0)
-13 Promotional Dashboard
+13 Marketing Site (external)
 ```
 
 Nothing later in this list should be started before its dependencies hit their milestone. Each milestone is a real, demoable checkpoint — that's what goes in the portfolio incrementally, not just the eventual finished product.
