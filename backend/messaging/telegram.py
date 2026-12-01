@@ -19,6 +19,7 @@ import httpx
 import asyncio
 
 from backend.messaging.base import BaseMessaging, IncomingMessage, OutgoingMessage
+from backend.messaging import setup_cleanup
 from backend.logger import get_errors_logger
 
 logger = get_errors_logger(__name__)
@@ -200,13 +201,15 @@ class TelegramMessaging(BaseMessaging):
             f"[TG_REPLY] update_id={update_id} — "
             f"sending reply to chat_id={chat_id}"
         )
-        await self.send_message(
+        reply_id = await self.send_message(
             OutgoingMessage(
                 user_id=user_id,
                 conversation_id=chat_id,
                 content=response_content,
             )
         )
+        if setup_cleanup.take_expected_reply("telegram", chat_id):
+            setup_cleanup.track_message("telegram", chat_id, reply_id)
 
     async def _poll(self):
         """Long-polling loop."""
@@ -283,14 +286,14 @@ class TelegramMessaging(BaseMessaging):
 
     # ------------------------------------------------------------------ send
 
-    async def send_message(self, msg: OutgoingMessage):
-        """Send a message to Telegram and log the full API response."""
+    async def send_message(self, msg: OutgoingMessage) -> Optional[int]:
+        """Send a message to Telegram and return its message_id (if any)."""
         if not self.enabled:
             logger.warning(
                 "[TG_REPLY] send_message called but Telegram is not enabled — "
                 "message NOT sent"
             )
-            return
+            return None
 
         params = {
             "chat_id": msg.conversation_id,
@@ -323,17 +326,23 @@ class TelegramMessaging(BaseMessaging):
                     f"[TG_REPLY] Message delivered successfully to "
                     f"chat_id={msg.conversation_id}"
                 )
+                try:
+                    return response.json().get("result", {}).get("message_id")
+                except Exception:
+                    return None
         except httpx.HTTPStatusError as exc:
             logger.exception(
                 f"[TG_ERROR] sendMessage HTTP error | "
                 f"status={exc.response.status_code} | "
                 f"body={exc.response.text[:300]}"
             )
+            return None
         except Exception:
             logger.exception(
                 f"[TG_ERROR] sendMessage unexpected error | "
                 f"chat_id={msg.conversation_id}"
             )
+            return None
 
     async def delete_message(self, conversation_id: str, message_id) -> bool:
         """

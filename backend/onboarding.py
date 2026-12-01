@@ -315,6 +315,7 @@ async def _apply(user_id: str, conversation_id: str) -> Dict[str, object]:
     return {
         "command": "setup",
         "ok": True,
+        "setup_complete": True,
         "provider": provider,
         "model": model,
         "persona": persona,

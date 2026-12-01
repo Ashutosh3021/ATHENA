@@ -26,6 +26,10 @@ confirm          -> reply "yes" to apply
 Use `/cancel` at any point to abort. `/start` runs the same flow only when
 ATHENA is not yet configured; once configured it returns a short help message.
 
+On Telegram, once setup completes, every message exchanged during the flow
+(prompts and your replies) is deleted automatically; only the final
+"Setup complete" summary remains.
+
 Everyone who can message the bot can chat. Only the **owner** can run `/setup`
 (shared provider/model/personality), unless `ATHENA_ALLOW_ALL_SETUP=true`.
 

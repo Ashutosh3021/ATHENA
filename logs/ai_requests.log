@@ -45,3 +45,7 @@
 {"timestamp": "2026-11-28T18:30:01.820231Z", "level": "INFO", "name": "ai_requests.backend.router.ai_router", "message": "Initialized AIRouter with provider: ollama, model: llama3.2"}
 {"timestamp": "2026-11-28T18:30:14.059636Z", "level": "INFO", "name": "ai_requests.backend.providers.openai_base", "message": "Requesting chat completion from OpenAICompatibleProvider"}
 {"timestamp": "2026-11-28T18:30:14.062639Z", "level": "INFO", "name": "ai_requests.backend.providers.openai_base", "message": "Received chat completion"}
+{"timestamp": "2026-12-01T19:14:19.853792Z", "level": "INFO", "name": "ai_requests.backend.router.ai_router", "message": "Initialized AIRouter with provider: openai, model: gpt-4o"}
+{"timestamp": "2026-12-01T19:14:19.855790Z", "level": "INFO", "name": "ai_requests.backend.router.ai_router", "message": "Initialized AIRouter with provider: ollama, model: llama3.2"}
+{"timestamp": "2026-12-01T19:14:21.835895Z", "level": "INFO", "name": "ai_requests.backend.providers.openai_base", "message": "Requesting chat completion from OpenAICompatibleProvider"}
+{"timestamp": "2026-12-01T19:14:21.837898Z", "level": "INFO", "name": "ai_requests.backend.providers.openai_base", "message": "Received chat completion"}

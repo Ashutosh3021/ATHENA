@@ -2385,3 +2385,127 @@
 {"timestamp": "2026-11-28T18:31:21.918563Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_INIT] telegram \u2192 RUNNING"}
 {"timestamp": "2026-11-28T18:31:21.918563Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_INIT] initialize_messaging | platforms_in_registry=['telegram']"}
 {"timestamp": "2026-11-28T18:31:21.921083Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_INIT] telegram \u2192 DISABLED (no secret at 'messaging.telegram.bot_token')"}
+{"timestamp": "2026-12-01T19:14:05.732788Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-12-01T19:14:05.797915Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-12-01T19:14:05.810976Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-12-01T19:14:05.872317Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-12-01T19:14:05.873316Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-12-01T19:14:05.873316Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-12-01T19:14:05.874316Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-12-01T19:14:05.874316Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-12-01T19:14:05.875315Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-12-01T19:14:05.879319Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_AI] _handle_incoming_message | platform=telegram | user_id=u | conversation_id=c | content_len=6 | content_preview='/setup'"}
+{"timestamp": "2026-12-01T19:14:05.879319Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_AI] handle_message returned | command=setup | reply_len=14"}
+{"timestamp": "2026-12-01T19:14:05.880320Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_AI] _handle_incoming_message | platform=telegram | user_id=u | conversation_id=c | content_len=13 | content_preview='my-secret-key'"}
+{"timestamp": "2026-12-01T19:14:05.880320Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_DELETE] source message deletion | message_id=2 | deleted=True"}
+{"timestamp": "2026-12-01T19:14:05.881319Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_AI] handle_message returned | command=setup | reply_len=10"}
+{"timestamp": "2026-12-01T19:14:05.881831Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_AI] _handle_incoming_message | platform=telegram | user_id=u | conversation_id=c | content_len=6 | content_preview='openai'"}
+{"timestamp": "2026-12-01T19:14:05.881831Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_AI] handle_message returned | command=setup | reply_len=12"}
+{"timestamp": "2026-12-01T19:14:05.881831Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_AI] _handle_incoming_message | platform=telegram | user_id=u | conversation_id=c | content_len=3 | content_preview='yes'"}
+{"timestamp": "2026-12-01T19:14:05.882841Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_DELETE] setup cleanup | conversation_id=c | deleted=6/6"}
+{"timestamp": "2026-12-01T19:14:05.882841Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_AI] handle_message returned | command=setup | reply_len=15"}
+{"timestamp": "2026-12-01T19:14:19.723041Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-12-01T19:14:19.750935Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-12-01T19:14:19.763479Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-12-01T19:14:19.819635Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-12-01T19:14:19.820632Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-12-01T19:14:19.820632Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-12-01T19:14:19.821635Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-12-01T19:14:19.821635Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-12-01T19:14:19.821635Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-12-01T19:14:19.833148Z", "level": "INFO", "name": "errors.backend.db", "message": "Initializing database at C:\\Users\\ashut\\Downloads\\Primus\\athena.db"}
+{"timestamp": "2026-12-01T19:14:19.849802Z", "level": "INFO", "name": "errors.backend.db", "message": "Database initialized successfully"}
+{"timestamp": "2026-12-01T19:14:19.851791Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-12-01T19:14:19.852793Z", "level": "INFO", "name": "errors.backend.api", "message": "AI router waiting for configuration | secret_ref='provider.openrouter.api_key' not yet stored \u2014 run /setup to activate"}
+{"timestamp": "2026-12-01T19:14:19.852793Z", "level": "INFO", "name": "errors.backend.onboarding", "message": "[SETUP] started | user_id=u | conversation_id=c"}
+{"timestamp": "2026-12-01T19:14:19.854789Z", "level": "INFO", "name": "errors.backend.api", "message": "Provider setup applied \u2192 openai (model=gpt-4o)"}
+{"timestamp": "2026-12-01T19:14:19.854789Z", "level": "INFO", "name": "errors.backend.onboarding", "message": "[SETUP] applied | user_id=u | provider=openai | model=gpt-4o | persona=developer"}
+{"timestamp": "2026-12-01T19:14:19.855790Z", "level": "INFO", "name": "errors.backend.onboarding", "message": "[SETUP] started | user_id=u2 | conversation_id=c2"}
+{"timestamp": "2026-12-01T19:14:19.856797Z", "level": "INFO", "name": "errors.backend.api", "message": "Provider setup applied \u2192 ollama (model=llama3.2)"}
+{"timestamp": "2026-12-01T19:14:19.856797Z", "level": "INFO", "name": "errors.backend.onboarding", "message": "[SETUP] applied | user_id=u2 | provider=ollama | model=llama3.2 | persona=custom"}
+{"timestamp": "2026-12-01T19:14:19.857793Z", "level": "INFO", "name": "errors.backend.onboarding", "message": "[SETUP] started | user_id=u3 | conversation_id=c3"}
+{"timestamp": "2026-12-01T19:14:19.857793Z", "level": "INFO", "name": "errors.backend.onboarding", "message": "[SETUP] started | user_id=u5 | conversation_id=c5"}
+{"timestamp": "2026-12-01T19:14:20.361618Z", "level": "INFO", "name": "errors.backend.db", "message": "Initializing database at C:\\Users\\ashut\\Downloads\\Primus\\athena.db"}
+{"timestamp": "2026-12-01T19:14:20.370188Z", "level": "INFO", "name": "errors.backend.db", "message": "Database initialized successfully"}
+{"timestamp": "2026-12-01T19:14:20.630884Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-12-01T19:14:20.657152Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-12-01T19:14:20.668682Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-12-01T19:14:20.719420Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-12-01T19:14:20.719420Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-12-01T19:14:20.720419Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-12-01T19:14:20.720419Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-12-01T19:14:20.721419Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-12-01T19:14:20.721419Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-12-01T19:14:20.723420Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-12-01T19:14:20.724929Z", "level": "INFO", "name": "errors.backend.api", "message": "AI router waiting for configuration | secret_ref='provider.openrouter.api_key' not yet stored \u2014 run /setup to activate"}
+{"timestamp": "2026-12-01T19:14:20.724929Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-12-01T19:14:20.747383Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /persist_test (active=False)"}
+{"timestamp": "2026-12-01T19:14:20.774277Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /persist_test"}
+{"timestamp": "2026-12-01T19:14:20.776277Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-12-01T19:14:20.777281Z", "level": "INFO", "name": "errors.backend.api", "message": "AI router waiting for configuration | secret_ref='provider.openrouter.api_key' not yet stored \u2014 run /setup to activate"}
+{"timestamp": "2026-12-01T19:14:20.786275Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-12-01T19:14:20.787781Z", "level": "INFO", "name": "errors.backend.api", "message": "AI router waiting for configuration | secret_ref='provider.openrouter.api_key' not yet stored \u2014 run /setup to activate"}
+{"timestamp": "2026-12-01T19:14:20.787781Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-12-01T19:14:20.789370Z", "level": "INFO", "name": "errors.backend.api", "message": "AI router waiting for configuration | secret_ref='provider.openrouter.api_key' not yet stored \u2014 run /setup to activate"}
+{"timestamp": "2026-12-01T19:14:20.790380Z", "level": "INFO", "name": "errors.backend.api", "message": "Model changed \u2192 openrouter :: totally-fake-model-999"}
+{"timestamp": "2026-12-01T19:14:20.791388Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-12-01T19:14:20.792389Z", "level": "INFO", "name": "errors.backend.api", "message": "AI router waiting for configuration | secret_ref='provider.openrouter.api_key' not yet stored \u2014 run /setup to activate"}
+{"timestamp": "2026-12-01T19:14:20.793392Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-12-01T19:14:20.795389Z", "level": "INFO", "name": "errors.backend.api", "message": "AI router waiting for configuration | secret_ref='provider.openrouter.api_key' not yet stored \u2014 run /setup to activate"}
+{"timestamp": "2026-12-01T19:14:20.795389Z", "level": "INFO", "name": "errors.backend.api", "message": "Auto Mode \u2192 True"}
+{"timestamp": "2026-12-01T19:14:20.795389Z", "level": "INFO", "name": "errors.backend.api", "message": "Auto Mode \u2192 False"}
+{"timestamp": "2026-12-01T19:14:20.796396Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-12-01T19:14:20.814935Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /noise_skill (active=False)"}
+{"timestamp": "2026-12-01T19:14:20.895589Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /noise_skill"}
+{"timestamp": "2026-12-01T19:14:20.896609Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-12-01T19:14:20.997240Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-12-01T19:14:21.062001Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-12-01T19:14:21.188489Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-12-01T19:14:21.205855Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /tutor (active=False)"}
+{"timestamp": "2026-12-01T19:14:21.424057Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /tutor"}
+{"timestamp": "2026-12-01T19:14:21.442325Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /tutor (active=False)"}
+{"timestamp": "2026-12-01T19:14:21.469970Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /tutor"}
+{"timestamp": "2026-12-01T19:14:21.480584Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-12-01T19:14:21.499284Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /alpha (active=False)"}
+{"timestamp": "2026-12-01T19:14:21.517728Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /beta (active=False)"}
+{"timestamp": "2026-12-01T19:14:21.548503Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /combined (active=True)"}
+{"timestamp": "2026-12-01T19:14:21.572417Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /alpha"}
+{"timestamp": "2026-12-01T19:14:21.591283Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /beta"}
+{"timestamp": "2026-12-01T19:14:21.608830Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /combined"}
+{"timestamp": "2026-12-01T19:14:21.609836Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-12-01T19:14:21.627374Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /always_on (active=True)"}
+{"timestamp": "2026-12-01T19:14:21.829891Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /always_on"}
+{"timestamp": "2026-12-01T19:14:21.836895Z", "level": "WARNING", "name": "errors.backend.providers.openai_base", "message": "[OpenAICompatibleProvider] 402 token-limit hit \u2014 retrying with reduced max_tokens=4096"}
+{"timestamp": "2026-12-01T19:14:21.840349Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-12-01T19:14:21.842350Z", "level": "INFO", "name": "errors.backend.api", "message": "AI router waiting for configuration | secret_ref='provider.openrouter.api_key' not yet stored \u2014 run /setup to activate"}
+{"timestamp": "2026-12-01T19:14:21.842350Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_AI] _handle_incoming_message | platform=telegram | user_id=tg1 | conversation_id=c2 | content_len=16 | content_preview='/persona default'"}
+{"timestamp": "2026-12-01T19:14:21.843351Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_AI] handle_message returned | command=persona | reply_len=26"}
+{"timestamp": "2026-12-01T19:14:58.920901Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-12-01T19:14:58.948355Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-12-01T19:14:58.960441Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-12-01T19:14:59.012492Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-12-01T19:14:59.013494Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-12-01T19:14:59.013494Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-12-01T19:14:59.014493Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-12-01T19:14:59.014493Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-12-01T19:14:59.015492Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-12-01T19:14:59.018494Z", "level": "INFO", "name": "errors.backend.db", "message": "Initializing database at C:\\Users\\ashut\\Downloads\\Primus\\athena.db"}
+{"timestamp": "2026-12-01T19:14:59.027501Z", "level": "INFO", "name": "errors.backend.db", "message": "Database initialized successfully"}
+{"timestamp": "2026-12-01T19:14:59.028512Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85"}
+{"timestamp": "2026-12-01T19:14:59.030512Z", "level": "INFO", "name": "errors.backend.api", "message": "AI router waiting for configuration | secret_ref='provider.openrouter.api_key' not yet stored \u2014 run /setup to activate"}
+{"timestamp": "2026-12-01T19:14:59.036950Z", "level": "INFO", "name": "errors.backend.api", "message": "Active provider switched \u2192 openai (model=gpt-4o)"}
+{"timestamp": "2026-12-01T19:14:59.040956Z", "level": "INFO", "name": "errors.backend.api", "message": "Active provider switched \u2192 openrouter (model=anthropic/claude-sonnet-4-5)"}
+{"timestamp": "2026-12-01T19:14:59.236911Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /greet (active=False)"}
+{"timestamp": "2026-12-01T19:14:59.439725Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /greet"}
+{"timestamp": "2026-12-01T19:14:59.457650Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /reportbot (active=False)"}
+{"timestamp": "2026-12-01T19:14:59.480417Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /reportbot"}
+{"timestamp": "2026-12-01T19:14:59.498834Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /alpha (active=True)"}
+{"timestamp": "2026-12-01T19:14:59.516944Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /beta (active=False)"}
+{"timestamp": "2026-12-01T19:14:59.545964Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill created: /gamma (active=False)"}
+{"timestamp": "2026-12-01T19:14:59.567340Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /alpha"}
+{"timestamp": "2026-12-01T19:14:59.595954Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill /beta active=True"}
+{"timestamp": "2026-12-01T19:14:59.793970Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill /beta active=False"}
+{"timestamp": "2026-12-01T19:14:59.812784Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /beta"}
+{"timestamp": "2026-12-01T19:14:59.830545Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /gamma"}
+{"timestamp": "2026-12-01T19:15:00.009824Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_AI] _handle_incoming_message | platform=telegram | user_id=tg1 | conversation_id=chat1 | content_len=16 | content_preview='/provider openai'"}
+{"timestamp": "2026-12-01T19:15:00.009824Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_AI] handle_message returned | command=None | reply_len=3"}

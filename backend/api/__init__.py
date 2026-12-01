@@ -54,6 +54,7 @@ from backend.skills import (
 )
 from backend.tools import ToolManager
 from backend.messaging import BaseMessaging, IncomingMessage, MESSAGING_PLATFORMS
+from backend.messaging import setup_cleanup
 from backend.jobs import JobManager
 from backend.context_engine import NotificationEngine, Scheduler
 from backend.desktop import DesktopConnector, DesktopCapabilities
@@ -337,6 +338,35 @@ def initialize_desktop(config: Config) -> None:
 
 # ── Internal message handler ──────────────────────────────────────────────────
 
+async def _delete_setup_messages(msg: IncomingMessage) -> None:
+    """Delete every chat message exchanged during the /setup flow."""
+    ids = setup_cleanup.pop_all(msg.platform, msg.conversation_id)
+    platform = _messaging_platforms.get(msg.platform)
+    if not ids:
+        return
+    if platform is None:
+        logger.info(
+            f"[TG_DELETE] setup cleanup skipped (no platform) | "
+            f"conversation_id={msg.conversation_id} | tracked={len(ids)}"
+        )
+        return
+
+    deleted = 0
+    for message_id in ids:
+        try:
+            if await platform.delete_message(msg.conversation_id, message_id):
+                deleted += 1
+        except Exception as exc:
+            logger.warning(
+                f"[TG_DELETE] setup cleanup failed | "
+                f"message_id={message_id} | error={exc}"
+            )
+    logger.info(
+        f"[TG_DELETE] setup cleanup | conversation_id={msg.conversation_id} | "
+        f"deleted={deleted}/{len(ids)}"
+    )
+
+
 async def _handle_incoming_message(msg: IncomingMessage) -> str:
     """
     Bridge between any messaging platform and the SINGLE shared runtime.
@@ -362,6 +392,13 @@ async def _handle_incoming_message(msg: IncomingMessage) -> str:
         result = await handle_message(msg.content, msg.user_id, msg.conversation_id)
         content = result.get("content", "") if isinstance(result, dict) else str(result)
 
+        is_setup = isinstance(result, dict) and result.get("command") == "setup"
+        incoming_id = (msg.metadata or {}).get("message_id")
+        if is_setup:
+            setup_cleanup.track_message(
+                msg.platform, msg.conversation_id, incoming_id
+            )
+
         if isinstance(result, dict) and result.get("delete_source"):
             message_id = (msg.metadata or {}).get("message_id")
             platform = _messaging_platforms.get(msg.platform)
@@ -369,6 +406,9 @@ async def _handle_incoming_message(msg: IncomingMessage) -> str:
                 try:
                     deleted = await platform.delete_message(
                         msg.conversation_id, message_id
+                    )
+                    setup_cleanup.discard_message(
+                        msg.platform, msg.conversation_id, message_id
                     )
                     logger.info(
                         f"[TG_DELETE] source message deletion | "
@@ -378,6 +418,11 @@ async def _handle_incoming_message(msg: IncomingMessage) -> str:
                     logger.warning(
                         f"[TG_DELETE] could not delete source message: {exc}"
                     )
+
+        if is_setup and result.get("setup_complete"):
+            await _delete_setup_messages(msg)
+        elif is_setup:
+            setup_cleanup.expect_reply(msg.platform, msg.conversation_id)
 
         if isinstance(result, dict) and result.get("command"):
             # Commands (provider/model/persona/compact/skill-maker) are replies too.
