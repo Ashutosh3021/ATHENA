@@ -18,6 +18,10 @@ keyring==25.6.0
 # .env loading
 python-dotenv==1.1.0
 
+# Encrypted remote backup (Pyronites / PyroCore)
+pyronites==1.4.0
+cryptography==50.0.2
+
 # Async SQLite (memory, jobs, notifications)
 aiosqlite==0.21.0
 

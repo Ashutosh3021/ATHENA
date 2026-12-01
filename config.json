@@ -55,6 +55,7 @@
   "assistant": {
     "name": "ATHENA",
     "temperature": 0.7,
+    "max_output_tokens": 1500,
     "streaming": true,
     "system_prompt": "You are ATHENA, a persistent open-source AI operating system..."
   },
@@ -73,8 +74,9 @@
     "backend": "sqlite"
   },
   "tools": {
-    "web_search": false,
-    "browser": false,
+    "web_search": true,
+    "browser": true,
+    "documents": true,
     "terminal": false
   },
   "desktop": {
@@ -86,6 +88,14 @@
   "context": {
     "max_tokens": 128000,
     "prune_threshold": 0.85
+  },
+  "proactive": {
+    "enabled": true,
+    "min_per_day": 0,
+    "max_per_day": 4,
+    "quiet_start": 23,
+    "quiet_end": 7,
+    "reminders_enabled": true
   },
   "persona": {
     "active": "critic",

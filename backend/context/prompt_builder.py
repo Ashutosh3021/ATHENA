@@ -99,6 +99,7 @@ class PromptBuilder:
         active_session: List[Dict[str, Any]],
         current_query: str,
         skill_instructions: Optional[str] = None,
+        extra_context: Optional[str] = None,
     ) -> str:
         """
         Assemble the final prompt.
@@ -108,6 +109,8 @@ class PromptBuilder:
         active_session: chronological list of {role, content} dicts.
         skill_instructions: when a skill is invoked or active, its instructions
                         are injected as an ACTIVE SKILL directive after the persona.
+        extra_context: fetched web / document content to inject as an
+                        EXTERNAL CONTENT block ahead of the current message.
         """
         max_chars = self.max_tokens * 4
 
@@ -124,6 +127,10 @@ class PromptBuilder:
         mem_blocks = "\n\n".join(title + "\n" + body for title, body in layer_sections)
         if mem_blocks:
             head += "\n" + mem_blocks + "\n"
+
+        # 3b. Externally ingested content (web pages / documents)
+        if extra_context:
+            head += f"\n--- EXTERNAL CONTENT ---\n{extra_context.strip()}\n"
 
         # 5. Current message block
         query_block = f"\n\nCURRENT MESSAGE\n{current_query or ''}\n"

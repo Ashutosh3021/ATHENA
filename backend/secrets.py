@@ -65,6 +65,11 @@ def _reload_secrets() -> None:
         load_dotenv(dotenv_path=SECRETS_PATH, override=True)
 
 
+def reload_secrets() -> None:
+    """Public hook used after a remote restore rewrites the secrets files."""
+    _reload_secrets()
+
+
 def _write_secrets_file(env_key: str, secret_value: str) -> None:
     """
     Atomically write (or overwrite) a key=value pair in SECRETS_PATH.
@@ -141,6 +146,15 @@ def set_secret(secret_ref: str, secret_value: str) -> None:
 
     env_key = secret_ref.replace(".", "_").upper()
     _write_secrets_file(env_key, secret_value)
+
+    # Optional encrypted write-through to the Pyronites backup (PYRO_AUTOSYNC).
+    # No-op unless explicitly enabled; never blocks the caller.
+    try:
+        from backend import pyro_backup
+
+        pyro_backup.schedule_push(env_key, secret_value, secret_ref)
+    except Exception as exc:
+        logger.warning(f"Remote backup scheduling failed for {env_key}: {exc}")
 
 
 def list_stored_secrets() -> list[str]:

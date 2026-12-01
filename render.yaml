@@ -3,7 +3,11 @@ services:
     name: primus-backend
     runtime: python
     region: oregon
-    plan: free
+    # A persistent disk requires a paid instance type. Set to `free` if you do
+    # not need a disk — but then state is ephemeral across redeploys and you
+    # should rely on GET /api/backup + POST /api/restore (and Render env vars
+    # for secrets) to carry state forward.
+    plan: starter
 
     # Build
     buildCommand: pip install --no-cache-dir -r requirements.txt
@@ -14,10 +18,12 @@ services:
     # Health check used by Render to confirm the service is live
     healthCheckPath: /health
 
-    # Persistent disk so athena.db and secrets survive redeploys
+    # Persistent disk for athena.db, config.json and .secrets.env.
+    # IMPORTANT: mount at a dedicated data path — NOT at the source directory,
+    # otherwise the disk hides the application code.
     disk:
       name: primus-data
-      mountPath: /opt/render/project/src
+      mountPath: /var/data
       sizeGB: 1
 
     envVars:
@@ -27,6 +33,10 @@ services:
       # ATHENA reads HOST/PORT from environment in main.py
       - key: HOST
         value: "0.0.0.0"
+
+      # Keep all persistent state (config, secrets, database) on the disk.
+      - key: DATA_DIR
+        value: "/var/data"
 
       # ── Secrets (set via Render dashboard, never commit values) ──────────────
       # Each key below corresponds to a secret_ref used in config.json.
@@ -60,6 +70,31 @@ services:
         sync: false
 
       - key: MESSAGING_DISCORD_BOT_TOKEN
+        sync: false
+
+      # ── Encrypted remote backup (Pyronites / PyroCore) ───────────────────────
+      # Secrets live in the Render dashboard; never commit their values.
+      - key: PYRONITES_URL
+        value: "https://pyrocore-backend.onrender.com"
+
+      - key: PYRONITES_PROJECT_ID
+        value: "649c025a-517a-476b-9b45-e42a51a4b131"
+
+      - key: PYRONITES_KEY
+        sync: false
+
+      # Root of trust for decryption. LOSING THIS MAKES REMOTE BACKUPS
+      # UNRECOVERABLE — also keep an offline copy.
+      - key: ENCRYPTION_KEY
+        sync: false
+
+      # Optional: set true to write through to the remote backup on every
+      # POST /api/secrets/set. Manual POST /api/pyro/sync always works.
+      - key: PYRO_AUTOSYNC
+        value: "false"
+
+      # Required to call POST /api/pyro/sync and POST /api/pyro/restore.
+      - key: BACKUP_TOKEN
         sync: false
 
       # ── Optional tuning ───────────────────────────────────────────────────────

@@ -13,6 +13,10 @@ and diagnostics.
 """
 
 import json
+import re
+
+from pathlib import Path
+from datetime import datetime, timedelta
 
 from backend.config import Config, save_provider_runtime_state
 from backend.providers.base import Message, ChatCompletion
@@ -41,8 +45,19 @@ from backend.db import (
     JobStore,
     CronSchedule,
     CronStore,
+    Reminder,
+    ReminderStore,
+    KVStore,
 )
 from backend.context import ContextEngine, ContextLayer, DEFAULT_USER
+from backend.ingest import (
+    build_external_context,
+    extract_urls,
+    fetch_url,
+    read_document,
+    web_search as duckduckgo_search,
+)
+from backend.proactive import ProactiveEngine
 from backend.persona import (
     get_persona_manager,
     get_active_persona_text,
@@ -79,6 +94,17 @@ _job_manager: JobManager | None = None
 _notification_engine: NotificationEngine | None = None
 _scheduler: Scheduler | None = None
 _desktop_connector: DesktopConnector | None = None
+_proactive_engine: ProactiveEngine | None = None
+_proactive_config = None
+_reminder_store: ReminderStore | None = None
+
+# Response shaping + path jailing resolved from config at init time.
+_assistant_max_tokens: int = 2048
+_assistant_temperature: float = 0.7
+_allowed_paths: list = ["."]
+_browse_enabled: bool = False
+_documents_enabled: bool = False
+_web_search_enabled: bool = False
 
 # ── Multi-Provider + Multi-Model state (v1.3.0) ──
 # The full provider map (name -> {enabled, secret_ref, default_model}).
@@ -167,6 +193,7 @@ def initialize_router(config: Config) -> None:
 def initialize_memory(config: "Config | None" = None) -> None:
     """Initialise memory stores (no secrets required; always RUNNING)."""
     global _memory_store, _conversation_store, _context_engine
+    global _assistant_max_tokens, _assistant_temperature
     _memory_store = MemoryStore()
     _conversation_store = ConversationStore()
     _context_engine = ContextEngine()
@@ -174,6 +201,10 @@ def initialize_memory(config: "Config | None" = None) -> None:
     if config is not None and getattr(config, "context", None) is not None:
         _context_engine.set_max_tokens(int(config.context.max_tokens))
         _context_engine.set_prune_threshold(float(config.context.prune_threshold))
+    # Response shaping (hard output cap keeps token spend predictable).
+    if config is not None and getattr(config, "assistant", None) is not None:
+        _assistant_max_tokens = max(64, int(config.assistant.max_output_tokens))
+        _assistant_temperature = float(config.assistant.temperature)
     # Global persona + skills live in the same core runtime as memory.
     initialize_persona(config)
     initialize_skills()
@@ -181,7 +212,8 @@ def initialize_memory(config: "Config | None" = None) -> None:
     logger.info(
         "Context Engine initialised | "
         f"max_tokens={_context_engine.budget.max_tokens} "
-        f"prune_threshold={_context_engine.budget.prune_threshold}"
+        f"prune_threshold={_context_engine.budget.prune_threshold} "
+        f"max_output_tokens={_assistant_max_tokens}"
     )
 
 
@@ -189,12 +221,17 @@ def initialize_memory(config: "Config | None" = None) -> None:
 
 def initialize_tools(config: Config) -> None:
     """Initialise tool manager (no secrets required; always RUNNING)."""
-    global _tool_manager
+    global _tool_manager, _allowed_paths, _browse_enabled, _documents_enabled, _web_search_enabled
     allowed_paths = getattr(config.desktop, "allowed_paths", ["."]) if config else ["."]
+    _allowed_paths = list(allowed_paths or ["."])
+    _browse_enabled = bool(config.tools.browser)
+    _documents_enabled = bool(config.tools.documents)
+    _web_search_enabled = bool(config.tools.web_search)
     _tool_manager = ToolManager(
         {
             "web_search": config.tools.web_search,
             "browser": config.tools.browser,
+            "documents": config.tools.documents,
             "terminal": config.tools.terminal,
             "filesystem": config.tools.terminal,
             "python": config.tools.terminal,
@@ -204,6 +241,7 @@ def initialize_tools(config: Config) -> None:
         },
         {
             "filesystem": {"allowed_paths": allowed_paths},
+            "documents": {"allowed_paths": allowed_paths},
         },
     )
     _registry.set_running("tools")
@@ -336,6 +374,85 @@ def initialize_desktop(config: Config) -> None:
     logger.info("Desktop system initialised")
 
 
+# ── Proactive engine ─────────────────────────────────────────────────────────
+
+def initialize_proactive(config: Config) -> None:
+    """Build (but do not start) the proactive reminders/greetings engine."""
+    global _proactive_engine, _proactive_config, _reminder_store
+    _proactive_config = getattr(config, "proactive", None)
+    _reminder_store = ReminderStore()
+    if _proactive_config is None:
+        _proactive_engine = None
+        logger.info("Proactive engine disabled (no config)")
+        return
+
+    def _persona_name() -> str:
+        try:
+            return get_persona_manager().get_active_name()
+        except Exception:
+            return "default"
+
+    _proactive_engine = ProactiveEngine(
+        config=_proactive_config,
+        persona_getter=_persona_name,
+        send_fn=_deliver_proactive,
+    )
+    logger.info("Proactive engine initialised")
+
+
+async def _deliver_proactive(
+    platform: str, conversation_id: str, user_id: str, content: str
+) -> bool:
+    """Send a proactive message through an already-running messaging platform."""
+    target = _messaging_platforms.get(platform)
+    if target is None:
+        logger.info(
+            "Proactive delivery skipped — platform %r not available", platform
+        )
+        return False
+    try:
+        from backend.messaging.base import OutgoingMessage
+        await target.send_message(OutgoingMessage(
+            user_id=user_id or "default",
+            conversation_id=conversation_id,
+            content=content,
+        ))
+        return True
+    except Exception as exc:  # noqa: BLE001
+        logger.warning(f"Proactive delivery via {platform} failed: {exc}")
+        return False
+
+
+async def start_proactive() -> None:
+    if _proactive_engine is not None:
+        await _proactive_engine.start()
+
+
+async def stop_proactive() -> None:
+    if _proactive_engine is not None:
+        await _proactive_engine.stop()
+
+
+async def note_proactive_contact(platform: str, conversation_id: str, user_id: str) -> None:
+    if _proactive_engine is not None:
+        await _proactive_engine.note_contact(platform, conversation_id, user_id)
+
+
+def get_proactive_status() -> dict:
+    cfg = _proactive_config
+    if cfg is None:
+        return {"enabled": False, "running": False}
+    return {
+        "enabled": bool(cfg.enabled),
+        "running": bool(_proactive_engine and _proactive_engine._running),
+        "min_per_day": cfg.min_per_day,
+        "max_per_day": cfg.max_per_day,
+        "quiet_start": cfg.quiet_start,
+        "quiet_end": cfg.quiet_end,
+        "reminders_enabled": bool(cfg.reminders_enabled),
+    }
+
+
 # ── Internal message handler ──────────────────────────────────────────────────
 
 async def _delete_setup_messages(msg: IncomingMessage) -> None:
@@ -389,7 +506,10 @@ async def _handle_incoming_message(msg: IncomingMessage) -> str:
     )
 
     try:
-        result = await handle_message(msg.content, msg.user_id, msg.conversation_id)
+        await note_proactive_contact(msg.platform, msg.conversation_id, msg.user_id)
+        result = await handle_message(
+            msg.content, msg.user_id, msg.conversation_id, platform=msg.platform
+        )
         content = result.get("content", "") if isinstance(result, dict) else str(result)
 
         is_setup = isinstance(result, dict) and result.get("command") == "setup"
@@ -923,11 +1043,13 @@ async def delete_memory(user_id, layer, key):
     return await _memory_store.delete(user_id, layer, key)
 
 
-async def build_prompt(user_id, conversation_id, query, skill_instructions=None):
+async def build_prompt(user_id, conversation_id, query, skill_instructions=None, extra_context=None):
     if _context_engine is None:
         raise ConfigInvalidError("Context engine not initialised.")
     return await _context_engine.build_prompt(
-        user_id, conversation_id, query, skill_instructions=skill_instructions
+        user_id, conversation_id, query,
+        skill_instructions=skill_instructions,
+        extra_context=extra_context,
     )
 
 
@@ -1479,14 +1601,287 @@ def _provider_error_reply(exc: ProviderError) -> dict:
     }
 
 
+# ── External ingestion (web + documents) ─────────────────────────────────────
+
+_CURRENT_INFO_RE = re.compile(
+    r"\b(latest|recent|current|today|tonight|news|now|live|price|weather|"
+    r"score|who won|release|update|20(?:2[4-9]|3[0-9]))\b",
+    re.IGNORECASE,
+)
+
+
+def _allowed_roots() -> list:
+    return [Path(p) for p in (_allowed_paths or ["."])]
+
+
+def _looks_like_current_info(text: str) -> bool:
+    return bool(_CURRENT_INFO_RE.search(text or ""))
+
+
+async def _gather_external_context(text: str) -> str:
+    """
+    Fetch anything the user referenced (links / documents) and, when the query
+    is clearly about current events, run a light web search.  Returns a compact
+    context block or an empty string.
+    """
+    if not (_browse_enabled or _documents_enabled or _web_search_enabled):
+        return ""
+
+    parts: list[str] = []
+    if _browse_enabled or _documents_enabled:
+        try:
+            block, notes = await build_external_context(
+                text,
+                fetch_links=_browse_enabled,
+                read_docs=_documents_enabled,
+                allowed_roots=_allowed_roots(),
+                total_max_chars=8000,
+            )
+            if block:
+                parts.append(block)
+            if notes:
+                logger.info(f"[INGEST] {', '.join(notes)[:400]}")
+        except Exception as exc:  # noqa: BLE001 - never break chat
+            logger.warning(f"[INGEST] external context failed: {exc}")
+
+    if _web_search_enabled and not extract_urls(text) and _looks_like_current_info(text):
+        try:
+            results = await duckduckgo_search(text)
+            if results:
+                parts.append(f"[WEB SEARCH: {text[:80]}]\n{results}")
+        except Exception as exc:  # noqa: BLE001
+            logger.warning(f"[INGEST] web search failed: {exc}")
+
+    return "\n\n".join(parts)
+
+
+# ── Reminder parsing ─────────────────────────────────────────────────────────
+
+_IN_N_RE = re.compile(
+    r"^in\s+(\d+)\s*(s|sec|secs|second|seconds|m|min|mins|minute|minutes|"
+    r"h|hr|hrs|hour|hours|d|day|days)$",
+    re.IGNORECASE,
+)
+_CLOCK_RE = re.compile(r"^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$", re.IGNORECASE)
+
+
+def _parse_when(spec: str, now: datetime | None = None) -> tuple[datetime | None, str]:
+    """Parse a reminder time spec into a local datetime."""
+    now = now or datetime.now()
+    s = (spec or "").strip().lower()
+
+    m = _IN_N_RE.match(s)
+    if m:
+        amount, unit = int(m.group(1)), m.group(2).lower()
+        if unit.startswith("s"):
+            delta = timedelta(seconds=amount)
+        elif unit.startswith("m"):
+            delta = timedelta(minutes=amount)
+        elif unit.startswith("h"):
+            delta = timedelta(hours=amount)
+        else:
+            delta = timedelta(days=amount)
+        return now + delta, ""
+
+    m = _CLOCK_RE.match(s)
+    if m:
+        hour = int(m.group(1))
+        minute = int(m.group(2) or 0)
+        meridiem = (m.group(3) or "").lower()
+        if meridiem == "pm" and hour < 12:
+            hour += 12
+        elif meridiem == "am" and hour == 12:
+            hour = 0
+        if 0 <= hour < 24 and 0 <= minute < 60:
+            target = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
+            if target <= now:
+                target += timedelta(days=1)
+            return target, ""
+
+    try:
+        return datetime.fromisoformat(spec), ""
+    except (TypeError, ValueError):
+        return None, "could not parse the time (use 16:00, 4pm, 'in 30m', or ISO)"
+
+
+def _split_remind_args(body: str) -> tuple[str, str]:
+    """Split '/remind <when> <content>' into (when_spec, content)."""
+    tokens = (body or "").strip().split()
+    if not tokens:
+        return "", ""
+    if tokens[0].lower() == "in" and len(tokens) >= 2:
+        unit = tokens[1]
+        if re.match(r"^\d+$", unit) and len(tokens) >= 3:
+            return " ".join(tokens[:3]), " ".join(tokens[3:])
+        return " ".join(tokens[:2]), " ".join(tokens[2:])
+    return tokens[0], " ".join(tokens[1:])
+
+
+_NATURAL_REMIND_RE = re.compile(
+    r"remind\s+me\s+(?:to\s+|about\s+|that\s+)?(.+?)\s+(?:at|by|in)\s+"
+    r"((?:\d{1,2}(?::\d{2})?\s*(?:am|pm)?)|(?:\d+\s*(?:s|m|h|d|sec|min|hr|hour|day)s?))",
+    re.IGNORECASE,
+)
+
+
+def maybe_extract_natural_reminder(text: str) -> tuple[str, str] | None:
+    """Best-effort extraction of 'remind me to X at Y' from free text."""
+    m = _NATURAL_REMIND_RE.search(text or "")
+    if not m:
+        return None
+    content = m.group(1).strip(" ,.")
+    when = m.group(2).strip()
+    if when and not when.lower().startswith("in") and re.match(r"^\d", when):
+        when = when
+    return when, content
+
+
+async def handle_ingest_command(text: str) -> tuple[bool, dict]:
+    """
+    Handle /browse, /read, and /search.  Returns (matched, response).
+    These execute immediately so users can pull a page or file on demand even
+    if the model would not have chosen to.
+    """
+    t = (text or "").strip()
+    if not t.startswith("/"):
+        return (False, {})
+
+    if t.startswith("/browse"):
+        arg = t[len("/browse"):].strip()
+        if not arg:
+            return (True, {"command": "browse", "ok": False,
+                           "content": "Usage: /browse <url>"})
+        try:
+            body = await fetch_url(arg, max_chars=6000)
+            return (True, {"command": "browse", "ok": True, "url": arg,
+                           "content": body or "(page returned no text)"})
+        except Exception as exc:  # noqa: BLE001
+            return (True, {"command": "browse", "ok": False,
+                           "content": f"Could not browse {arg}: {exc}"})
+
+    if t.startswith("/read"):
+        arg = t[len("/read"):].strip()
+        if not arg:
+            return (True, {"command": "read", "ok": False,
+                           "content": "Usage: /read <path>"})
+        body, error = read_document(arg, _allowed_roots(), max_chars=6000)
+        if error:
+            return (True, {"command": "read", "ok": False,
+                           "content": f"Could not read {arg}: {error}"})
+        return (True, {"command": "read", "ok": True, "path": arg,
+                       "content": body or "(empty document)"})
+
+    if t.startswith("/search"):
+        arg = t[len("/search"):].strip()
+        if not arg:
+            return (True, {"command": "search", "ok": False,
+                           "content": "Usage: /search <query>"})
+        results = await duckduckgo_search(arg)
+        return (True, {"command": "search", "ok": bool(results),
+                       "query": arg,
+                       "content": results or f"No results for {arg!r}"})
+
+    return (False, {})
+
+
+# ── Reminder commands ────────────────────────────────────────────────────────
+
+async def create_reminder(
+    when_spec: str,
+    content: str,
+    user_id: str,
+    conversation_id: str,
+    platform: str = "",
+) -> dict:
+    due_at, error = _parse_when(when_spec)
+    if error:
+        return {"command": "remind", "ok": False,
+                "content": f"Reminder not set — {error}"}
+    if not (content or "").strip():
+        return {"command": "remind", "ok": False,
+                "content": "Reminder not set — no content."}
+    store = _reminder_store or ReminderStore()
+    reminder = await store.create(Reminder(
+        user_id=user_id,
+        platform=platform or "",
+        conversation_id=conversation_id or "",
+        due_at=due_at,
+        content=content.strip(),
+    ))
+    local = due_at.strftime("%a %d %b %H:%M")
+    return {
+        "command": "remind",
+        "ok": True,
+        "reminder_id": reminder.reminder_id,
+        "due_at": due_at.isoformat(),
+        "content": f"Locked in. I'll nudge you {local} about: {content.strip()}",
+    }
+
+
+async def handle_reminder_command(
+    text: str,
+    user_id: str,
+    conversation_id: str,
+    platform: str = "",
+) -> tuple[bool, dict]:
+    """Handle /remind, /reminders, /proactive, and natural reminder phrasing."""
+    t = (text or "").strip()
+
+    if t.startswith("/remind"):
+        body = t[len("/remind"):].strip()
+        when_spec, content = _split_remind_args(body)
+        if not when_spec:
+            return (True, {"command": "remind", "ok": False,
+                           "content": "Usage: /remind <16:00 | 4pm | in 30m> <what>"})
+        return (True, await create_reminder(
+            when_spec, content, user_id, conversation_id, platform
+        ))
+
+    if t == "/reminders":
+        store = _reminder_store or ReminderStore()
+        upcoming = await store.list_upcoming(20)
+        if not upcoming:
+            return (True, {"command": "reminders", "ok": True,
+                           "content": "No upcoming reminders."})
+        lines = ["Upcoming reminders:"]
+        for r in upcoming:
+            when = r.due_at.strftime("%a %d %b %H:%M") if r.due_at else "?"
+            lines.append(f"  - {when} — {r.content}")
+        return (True, {"command": "reminders", "ok": True, "content": "\n".join(lines)})
+
+    if t == "/proactive":
+        status = get_proactive_status()
+        lines = [
+            f"Proactive: {'on' if status.get('enabled') else 'off'}",
+            f"Greetings: {status.get('min_per_day', 0)}-{status.get('max_per_day', 0)}/day",
+            f"Quiet hours: {status.get('quiet_start')}:00-{status.get('quiet_end')}:00",
+            f"Reminders: {'on' if status.get('reminders_enabled') else 'off'}",
+        ]
+        return (True, {"command": "proactive", "ok": True,
+                       "content": "\n".join(lines), **status})
+
+    if "remind" in t.lower():
+        extracted = maybe_extract_natural_reminder(t)
+        if extracted:
+            when_spec, content = extracted
+            return (True, await create_reminder(
+                when_spec, content, user_id, conversation_id, platform
+            ))
+
+    return (False, {})
+
+
 async def run_chat(text: str, user_id: str, conversation_id: str) -> dict:
     """Normal chat path: build prompt → route → persist. Provider errors are
     returned as an actionable reply; other failures still raise."""
     _metrics = get_metrics_registry()
     # Active skills are loaded automatically by the Prompt Builder.
     skill_instructions = await _combine_skill_prompts()
+    extra_context = await _gather_external_context(text)
     enriched_prompt = await build_prompt(
-        user_id, conversation_id, text, skill_instructions=skill_instructions
+        user_id, conversation_id, text,
+        skill_instructions=skill_instructions,
+        extra_context=extra_context or None,
     )
     messages = [Message(role="user", content=enriched_prompt)]
 
@@ -1494,7 +1889,8 @@ async def run_chat(text: str, user_id: str, conversation_id: str) -> dict:
     _t0 = _time.monotonic()
     try:
         completion, route_info = await route_chat(
-            messages, temperature=0.7, max_tokens=None
+            messages, temperature=_assistant_temperature,
+            max_tokens=_assistant_max_tokens,
         )
     except ProviderError as exc:
         logger.warning(f"Chat provider failure ({type(exc).__name__}): {exc}")
@@ -1532,8 +1928,11 @@ async def run_skill(skill: dict, text: str, user_id: str, conversation_id: str) 
     _metrics = get_metrics_registry()
     # Active skills + the invoked skill's own prompt (de-duplicated).
     skill_instructions = await _combine_skill_prompts(skill.get("name"))
+    extra_context = await _gather_external_context(text)
     enriched_prompt = await build_prompt(
-        user_id, conversation_id, text, skill_instructions=skill_instructions
+        user_id, conversation_id, text,
+        skill_instructions=skill_instructions,
+        extra_context=extra_context or None,
     )
     messages = [Message(role="user", content=enriched_prompt)]
 
@@ -1541,7 +1940,8 @@ async def run_skill(skill: dict, text: str, user_id: str, conversation_id: str) 
     _t0 = _time.monotonic()
     try:
         completion, route_info = await route_chat(
-            messages, temperature=0.7, max_tokens=None
+            messages, temperature=_assistant_temperature,
+            max_tokens=_assistant_max_tokens,
         )
     except ProviderError as exc:
         logger.warning(f"Skill provider failure ({type(exc).__name__}): {exc}")
@@ -1580,7 +1980,12 @@ async def run_skill(skill: dict, text: str, user_id: str, conversation_id: str) 
     }
 
 
-async def handle_message(text: str, user_id: str, conversation_id: str) -> dict:
+async def handle_message(
+    text: str,
+    user_id: str,
+    conversation_id: str,
+    platform: str = "",
+) -> dict:
     """
     THE single runtime entry point for every interface.
 
@@ -1620,6 +2025,18 @@ async def handle_message(text: str, user_id: str, conversation_id: str) -> dict:
     if cmatched and ccmd.get("command") == "compact":
         info = await compact_context(conversation_id)
         return _compact_response(info)
+
+    # 3b. Ingest commands (/browse, /read, /search).
+    imatched, icmd = await handle_ingest_command(text)
+    if imatched:
+        return icmd
+
+    # 3c. Reminder commands (/remind, /reminders, /proactive) + natural phrasing.
+    rmatched, rcmd = await handle_reminder_command(
+        text, user_id, conversation_id, platform
+    )
+    if rmatched:
+        return rcmd
 
     # 4. In-progress skill-maker wizard (route raw input to the wizard).
     if (user_id, conversation_id) in _skill_maker_sessions:
@@ -1746,6 +2163,14 @@ __all__ = [
     "initialize_messaging",
     "initialize_jobs",
     "initialize_desktop",
+    "initialize_proactive",
+    "start_proactive",
+    "stop_proactive",
+    "get_proactive_status",
+    "note_proactive_contact",
+    "handle_ingest_command",
+    "handle_reminder_command",
+    "create_reminder",
     "chat",
     "chat_stream",
     "route_chat",

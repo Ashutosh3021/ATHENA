@@ -12,6 +12,8 @@ even when no secrets have been stored yet (first-time user).
 
 import asyncio
 import os
+import shutil
+from pathlib import Path
 
 from backend.config import Config, load_config
 from backend.api import (
@@ -21,12 +23,15 @@ from backend.api import (
     initialize_messaging,
     initialize_jobs,
     initialize_desktop,
+    initialize_proactive,
     start_messaging,
     stop_messaging,
     start_jobs,
     stop_jobs,
     start_desktop,
     stop_desktop,
+    start_proactive,
+    stop_proactive,
 )
 from backend.db import init_db, DB_PATH
 from backend.logger import get_errors_logger
@@ -35,7 +40,7 @@ from backend.metrics import get_metrics_registry
 from backend.health import get_health_checker
 from backend.recovery import get_recovery_manager
 from backend.exceptions import ConfigNotFoundError
-from backend.constants import BASE_DIR, CONFIG_PATH, SECRETS_PATH
+from backend.constants import BASE_DIR, CONFIG_PATH, SECRETS_PATH, LOG_DIR
 
 # Register optional job types at import time (safe — no I/O, just registry writes)
 try:
@@ -46,6 +51,33 @@ except Exception:
 
 logger = get_errors_logger(__name__)
 _running = False
+
+
+def _bootstrap_data_dir() -> None:
+    """
+    Ensure the persistent data directory exists and seed it with the repo's
+    starter config on first boot.
+
+    When ``DATA_DIR`` points at a mounted volume (e.g. /var/data on Render) the
+    directory starts empty. Copying the repo's ``config.json`` gives the app a
+    valid baseline; secrets and the database are created separately.
+    """
+    repo_root = Path(__file__).resolve().parent.parent
+    try:
+        BASE_DIR.mkdir(parents=True, exist_ok=True)
+        LOG_DIR.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        logger.warning(f"Could not create data/log directories: {exc}")
+
+    if CONFIG_PATH.exists():
+        return
+    seed = repo_root / "config.json"
+    if CONFIG_PATH.resolve() != seed.resolve() and seed.exists():
+        try:
+            shutil.copy2(seed, CONFIG_PATH)
+            logger.info(f"Seeded persistent data dir with starter config -> {CONFIG_PATH}")
+        except OSError as exc:
+            logger.warning(f"Could not seed config into data dir: {exc}")
 
 
 async def startup_async() -> Config:
@@ -62,6 +94,21 @@ async def startup_async() -> Config:
 
     diag = get_diagnostics_manager()
     diag.start_diagnostics()
+
+    # ── Persistence bootstrap ────────────────────────────────────────────────
+    _bootstrap_data_dir()
+
+    # ── Remote backup restore (Pyronites) ────────────────────────────────────
+    # On a fresh/ephemeral data dir, pull encrypted secrets + config back from
+    # the project database before any subsystem reads them. Never fatal.
+    try:
+        from backend import pyro_backup
+
+        if pyro_backup.is_configured():
+            result = await asyncio.to_thread(pyro_backup.restore_if_missing)
+            logger.info(f"Remote backup restore: {result}")
+    except Exception as exc:
+        logger.warning(f"Remote backup restore skipped: {exc}")
 
     # ── Config ────────────────────────────────────────────────────────────────
     # A missing config.json on a first-time deploy is non-fatal: we proceed
@@ -138,6 +185,11 @@ async def startup_async() -> Config:
         initialize_desktop(config)
         diag.mark_desktop_initialized()
 
+    # ── Proactive engine (reminders + greetings) ──────────────────────────────
+    if config is not None:
+        logger.info("Initialising proactive engine…")
+        initialize_proactive(config)
+
     _running = True
     logger.info("ATHENA backend startup complete.")
     return config
@@ -149,6 +201,7 @@ async def run_forever(config: Config) -> None:
     await start_messaging()
     await start_jobs()
     await start_desktop()
+    await start_proactive()
     while _running:
         await asyncio.sleep(1)
 
@@ -163,6 +216,7 @@ async def shutdown_async() -> None:
     global _running
     logger.info("Shutting down ATHENA backend…")
     _running = False
+    await stop_proactive()
     await stop_desktop()
     await stop_messaging()
     await stop_jobs()

@@ -183,6 +183,7 @@ class ContextEngine:
         conversation_id: str,
         query: str,
         skill_instructions: str | None = None,
+        extra_context: str | None = None,
     ) -> str:
         """
         Assemble the prompt from the layers in priority order.
@@ -222,6 +223,7 @@ class ContextEngine:
         prompt = self.builder.build(
             persona, layer_sections, active, query,
             skill_instructions=skill_instructions,
+            extra_context=extra_context,
         )
 
         # Cache the budget (including the current message) for later reads.

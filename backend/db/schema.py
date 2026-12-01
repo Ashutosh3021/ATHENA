@@ -94,6 +94,19 @@ class Notification:
     created_at: Optional[datetime] = None
 
 
+@dataclass
+class Reminder:
+    id: Optional[int] = None
+    reminder_id: str = ""
+    user_id: str = "default"
+    platform: str = ""
+    conversation_id: str = ""
+    due_at: Optional[datetime] = None
+    content: str = ""
+    sent: bool = False
+    created_at: Optional[datetime] = None
+
+
 CREATE_TABLE_MEMORIES = """
 CREATE TABLE IF NOT EXISTS memories (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -171,6 +184,28 @@ CREATE TABLE IF NOT EXISTS notifications (
 );
 """
 
+CREATE_TABLE_REMINDERS = """
+CREATE TABLE IF NOT EXISTS reminders (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    reminder_id TEXT NOT NULL UNIQUE,
+    user_id TEXT NOT NULL,
+    platform TEXT,
+    conversation_id TEXT,
+    due_at TIMESTAMP NOT NULL,
+    content TEXT NOT NULL,
+    sent BOOLEAN DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+"""
+
+CREATE_TABLE_RUNTIME_KV = """
+CREATE TABLE IF NOT EXISTS runtime_kv (
+    key TEXT PRIMARY KEY,
+    value TEXT,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+"""
+
 CREATE_INDEX_MEMORIES = """
 CREATE INDEX IF NOT EXISTS idx_memories_user_layer ON memories(user_id, layer);
 CREATE INDEX IF NOT EXISTS idx_conversations_user_conversation ON conversations(user_id, conversation_id);
@@ -178,6 +213,7 @@ CREATE INDEX IF NOT EXISTS idx_jobs_status ON jobs(status);
 CREATE INDEX IF NOT EXISTS idx_jobs_user ON jobs(user_id);
 CREATE INDEX IF NOT EXISTS idx_cron_enabled ON cron_schedules(enabled);
 CREATE INDEX IF NOT EXISTS idx_cron_next_run ON cron_schedules(next_run);
+CREATE INDEX IF NOT EXISTS idx_reminders_due ON reminders(sent, due_at);
 """
 
 ALL_TABLES = [
@@ -186,5 +222,7 @@ ALL_TABLES = [
     CREATE_TABLE_JOBS,
     CREATE_TABLE_CRON_SCHEDULES,
     CREATE_TABLE_NOTIFICATIONS,
+    CREATE_TABLE_REMINDERS,
+    CREATE_TABLE_RUNTIME_KV,
     CREATE_INDEX_MEMORIES
 ]

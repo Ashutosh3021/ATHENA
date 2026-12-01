@@ -2509,3 +2509,200 @@
 {"timestamp": "2026-12-01T19:14:59.830545Z", "level": "INFO", "name": "errors.backend.skills", "message": "Skill deleted: /gamma"}
 {"timestamp": "2026-12-01T19:15:00.009824Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_AI] _handle_incoming_message | platform=telegram | user_id=tg1 | conversation_id=chat1 | content_len=16 | content_preview='/provider openai'"}
 {"timestamp": "2026-12-01T19:15:00.009824Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_AI] handle_message returned | command=None | reply_len=3"}
+{"timestamp": "2026-12-01T19:27:27.504166Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-12-01T19:27:27.505797Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: git_learning"}
+{"timestamp": "2026-12-01T19:27:38.655274Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-12-01T19:27:38.656271Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: git_learning"}
+{"timestamp": "2026-12-01T19:28:00.552294Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-12-01T19:28:00.911855Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-12-01T19:28:00.929863Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-12-01T19:28:00.931865Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-12-01T19:28:00.932862Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-12-01T19:28:00.932862Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-12-01T19:28:00.933864Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-12-01T19:28:00.933864Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-12-01T19:28:00.933864Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-12-01T19:28:01.733458Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: git_learning"}
+{"timestamp": "2026-12-01T19:28:01.990016Z", "level": "INFO", "name": "errors.backend.git-learning", "message": "[GIT_LEARN] Completed scan of Primus | languages=['Python'] | frameworks=['FastAPI', 'Pydantic', 'Uvicorn']"}
+{"timestamp": "2026-12-01T19:28:01.996017Z", "level": "INFO", "name": "errors.backend.db", "message": "Initializing database at C:\\Users\\ashut\\Downloads\\Primus\\athena.db"}
+{"timestamp": "2026-12-01T19:28:02.002522Z", "level": "INFO", "name": "errors.backend.db", "message": "Database initialized successfully"}
+{"timestamp": "2026-12-01T19:57:11.837166Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-12-01T19:57:11.908379Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-12-01T19:57:11.910380Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: browser"}
+{"timestamp": "2026-12-01T19:57:11.912376Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: documents"}
+{"timestamp": "2026-12-01T19:57:11.925766Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-12-01T19:57:12.033683Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-12-01T19:57:12.033683Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-12-01T19:57:12.034682Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-12-01T19:57:12.035193Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-12-01T19:57:12.035193Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-12-01T19:57:12.036206Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-12-01T19:57:12.042363Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: git_learning"}
+{"timestamp": "2026-12-01T19:57:19.889808Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-12-01T19:57:20.286769Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-12-01T19:57:20.305157Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-12-01T19:57:20.325234Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: browser"}
+{"timestamp": "2026-12-01T19:57:20.327248Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: documents"}
+{"timestamp": "2026-12-01T19:57:20.328853Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-12-01T19:57:20.329869Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-12-01T19:57:20.330863Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-12-01T19:57:20.330863Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-12-01T19:57:20.331864Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-12-01T19:57:20.331864Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-12-01T19:57:21.270708Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: git_learning"}
+{"timestamp": "2026-12-01T19:57:22.178332Z", "level": "INFO", "name": "errors.backend.git-learning", "message": "[GIT_LEARN] Completed scan of Primus | languages=['Python'] | frameworks=['FastAPI', 'Pydantic', 'Uvicorn']"}
+{"timestamp": "2026-12-01T19:57:22.188074Z", "level": "INFO", "name": "errors.backend.db", "message": "Initializing database at C:\\Users\\ashut\\Downloads\\Primus\\athena.db"}
+{"timestamp": "2026-12-01T19:57:22.209328Z", "level": "INFO", "name": "errors.backend.db", "message": "Database initialized successfully"}
+{"timestamp": "2026-12-01T19:57:58.008424Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-12-01T19:57:58.023628Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-12-01T19:57:58.026148Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: browser"}
+{"timestamp": "2026-12-01T19:57:58.028142Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: documents"}
+{"timestamp": "2026-12-01T19:57:58.041687Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-12-01T19:57:58.100404Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-12-01T19:57:58.101407Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-12-01T19:57:58.101407Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-12-01T19:57:58.102404Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-12-01T19:57:58.102404Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-12-01T19:57:58.103404Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-12-01T19:57:58.107876Z", "level": "INFO", "name": "errors.backend.db", "message": "Initializing database at C:\\Users\\ashut\\Downloads\\Primus\\athena.db"}
+{"timestamp": "2026-12-01T19:57:58.118587Z", "level": "INFO", "name": "errors.backend.db", "message": "Database initialized successfully"}
+{"timestamp": "2026-12-01T19:58:09.459033Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-12-01T19:58:09.544569Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-12-01T19:58:09.547918Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: browser"}
+{"timestamp": "2026-12-01T19:58:09.551927Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: documents"}
+{"timestamp": "2026-12-01T19:58:09.569408Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-12-01T19:58:09.623351Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-12-01T19:58:09.623351Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-12-01T19:58:09.624363Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-12-01T19:58:09.624877Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-12-01T19:58:09.625385Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-12-01T19:58:09.626344Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-12-01T19:58:09.632392Z", "level": "INFO", "name": "errors.backend.api", "message": "[INGEST] read config.json"}
+{"timestamp": "2026-12-01T19:58:20.822336Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-12-01T19:58:20.904531Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-12-01T19:58:20.905545Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: browser"}
+{"timestamp": "2026-12-01T19:58:20.908497Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: documents"}
+{"timestamp": "2026-12-01T19:58:20.924650Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-12-01T19:58:20.983399Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-12-01T19:58:20.984398Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-12-01T19:58:20.984909Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-12-01T19:58:20.985420Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-12-01T19:58:20.985420Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-12-01T19:58:20.986433Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-12-01T19:58:20.994487Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: git_learning"}
+{"timestamp": "2026-12-01T19:58:20.997781Z", "level": "INFO", "name": "errors.backend.startup", "message": "Starting ATHENA backend\u2026"}
+{"timestamp": "2026-12-01T19:58:21.084357Z", "level": "INFO", "name": "errors.backend.diagnostics", "message": "Startup diagnostics initialized"}
+{"timestamp": "2026-12-01T19:58:21.086392Z", "level": "INFO", "name": "errors.backend.startup", "message": "Loading configuration\u2026"}
+{"timestamp": "2026-12-01T19:58:21.087392Z", "level": "INFO", "name": "errors.backend.startup", "message": "Configuration loaded | version=2"}
+{"timestamp": "2026-12-01T19:58:21.087392Z", "level": "INFO", "name": "errors.backend.startup", "message": "Initialising database\u2026"}
+{"timestamp": "2026-12-01T19:58:21.088390Z", "level": "INFO", "name": "errors.backend.db", "message": "Initializing database at C:\\Users\\ashut\\Downloads\\Primus\\athena.db"}
+{"timestamp": "2026-12-01T19:58:21.099568Z", "level": "INFO", "name": "errors.backend.db", "message": "Database initialized successfully"}
+{"timestamp": "2026-12-01T19:58:21.101078Z", "level": "INFO", "name": "errors.backend.startup", "message": "Persistence paths | data_dir=C:\\Users\\ashut\\Downloads\\Primus | config=C:\\Users\\ashut\\Downloads\\Primus\\config.json | secrets=C:\\Users\\ashut\\Downloads\\Primus\\.secrets.env | db=C:\\Users\\ashut\\Downloads\\Primus\\athena.db"}
+{"timestamp": "2026-12-01T19:58:21.101602Z", "level": "WARNING", "name": "errors.backend.startup", "message": ".secrets.env not found \u2014 secrets set via /setup will not survive restart"}
+{"timestamp": "2026-12-01T19:58:21.102087Z", "level": "INFO", "name": "errors.backend.startup", "message": "Initialising memory system\u2026"}
+{"timestamp": "2026-12-01T19:58:21.103089Z", "level": "INFO", "name": "errors.backend.api", "message": "Context Engine initialised | max_tokens=128000 prune_threshold=0.85 max_output_tokens=1500"}
+{"timestamp": "2026-12-01T19:58:21.103089Z", "level": "INFO", "name": "errors.backend.startup", "message": "Initialising tool system\u2026"}
+{"timestamp": "2026-12-01T19:58:21.103089Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Tool manager initialized with tools: ['web_search', 'browser', 'documents']"}
+{"timestamp": "2026-12-01T19:58:21.103089Z", "level": "INFO", "name": "errors.backend.api", "message": "Tool system initialised"}
+{"timestamp": "2026-12-01T19:58:21.104664Z", "level": "INFO", "name": "errors.backend.startup", "message": "Initialising job system\u2026"}
+{"timestamp": "2026-12-01T19:58:21.105193Z", "level": "INFO", "name": "errors.backend.api", "message": "Job system initialised"}
+{"timestamp": "2026-12-01T19:58:21.105720Z", "level": "INFO", "name": "errors.backend.startup", "message": "Initialising AI router\u2026"}
+{"timestamp": "2026-12-01T19:58:21.106204Z", "level": "INFO", "name": "errors.backend.api", "message": "AI router waiting for configuration | secret_ref='provider.openrouter.api_key' not yet stored \u2014 run /setup to activate"}
+{"timestamp": "2026-12-01T19:58:21.107207Z", "level": "INFO", "name": "errors.backend.startup", "message": "Initialising messaging\u2026"}
+{"timestamp": "2026-12-01T19:58:21.107207Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_INIT] initialize_messaging | platforms_in_registry=['telegram']"}
+{"timestamp": "2026-12-01T19:58:21.109204Z", "level": "INFO", "name": "errors.backend.api", "message": "[TG_INIT] telegram \u2192 DISABLED (no secret at 'messaging.telegram.bot_token')"}
+{"timestamp": "2026-12-01T19:58:21.110203Z", "level": "INFO", "name": "errors.backend.startup", "message": "Initialising desktop agent\u2026"}
+{"timestamp": "2026-12-01T19:58:21.110203Z", "level": "INFO", "name": "errors.backend.api", "message": "Desktop system initialised"}
+{"timestamp": "2026-12-01T19:58:21.110203Z", "level": "INFO", "name": "errors.backend.startup", "message": "Initialising proactive engine\u2026"}
+{"timestamp": "2026-12-01T19:58:21.111449Z", "level": "INFO", "name": "errors.backend.api", "message": "Proactive engine initialised"}
+{"timestamp": "2026-12-01T19:58:21.111449Z", "level": "INFO", "name": "errors.backend.startup", "message": "ATHENA backend startup complete."}
+{"timestamp": "2026-12-01T19:58:21.112960Z", "level": "INFO", "name": "errors.backend.startup", "message": "Shutting down ATHENA backend\u2026"}
+{"timestamp": "2026-12-01T19:58:21.118537Z", "level": "INFO", "name": "errors.backend.desktop", "message": "Desktop connector stopped"}
+{"timestamp": "2026-12-01T19:58:21.118537Z", "level": "INFO", "name": "errors.backend.startup", "message": "ATHENA backend shutdown complete."}
+{"timestamp": "2026-12-01T19:59:15.895608Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-12-01T19:59:15.909608Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-12-01T19:59:15.911608Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: browser"}
+{"timestamp": "2026-12-01T19:59:15.913608Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: documents"}
+{"timestamp": "2026-12-01T19:59:15.926614Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-12-01T19:59:15.975937Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-12-01T19:59:15.977712Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-12-01T19:59:15.977712Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-12-01T19:59:15.978925Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-12-01T19:59:15.979435Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-12-01T19:59:15.979435Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-12-01T19:59:15.984445Z", "level": "INFO", "name": "errors.backend.db", "message": "Initializing database at C:\\Users\\ashut\\Downloads\\Primus\\athena.db"}
+{"timestamp": "2026-12-01T19:59:15.992443Z", "level": "INFO", "name": "errors.backend.db", "message": "Database initialized successfully"}
+{"timestamp": "2026-12-01T20:00:13.308814Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-12-01T20:00:13.660148Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-12-01T20:00:13.698367Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-12-01T20:00:13.715143Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: browser"}
+{"timestamp": "2026-12-01T20:00:13.717663Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: documents"}
+{"timestamp": "2026-12-01T20:00:13.719185Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-12-01T20:00:13.719185Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-12-01T20:00:13.720185Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-12-01T20:00:13.720185Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-12-01T20:00:13.721185Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-12-01T20:00:13.721185Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-12-01T20:00:14.588876Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: git_learning"}
+{"timestamp": "2026-12-01T20:00:14.856494Z", "level": "INFO", "name": "errors.backend.git-learning", "message": "[GIT_LEARN] Completed scan of Primus | languages=['Python'] | frameworks=['FastAPI', 'Pydantic', 'Uvicorn']"}
+{"timestamp": "2026-12-01T20:00:14.865028Z", "level": "INFO", "name": "errors.backend.db", "message": "Initializing database at C:\\Users\\ashut\\Downloads\\Primus\\athena.db"}
+{"timestamp": "2026-12-01T20:00:14.871961Z", "level": "INFO", "name": "errors.backend.db", "message": "Database initialized successfully"}
+{"timestamp": "2026-12-01T20:14:19.350851Z", "level": "INFO", "name": "errors.backend.pyro_backup", "message": "Created remote backup table athena_secrets"}
+{"timestamp": "2026-12-01T20:14:19.932086Z", "level": "INFO", "name": "errors.backend.pyro_backup", "message": "Created remote backup table athena_config"}
+{"timestamp": "2026-12-01T20:16:53.124578Z", "level": "INFO", "name": "errors.backend.pyro_backup", "message": "Remote backup created: __verify_1796136410949"}
+{"timestamp": "2026-12-01T20:16:56.425239Z", "level": "INFO", "name": "errors.backend.pyro_backup", "message": "Remote backup created: PROVIDER_OLLAMA_API_KEY"}
+{"timestamp": "2026-12-01T20:16:57.641542Z", "level": "INFO", "name": "errors.backend.pyro_backup", "message": "Remote backup updated: config.json"}
+{"timestamp": "2026-12-01T20:16:58.866706Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-12-01T20:16:58.887196Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded secrets store from C:\\Users\\ashut\\Downloads\\Primus\\.secrets.env"}
+{"timestamp": "2026-12-01T20:17:10.059810Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-12-01T20:17:10.061287Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded secrets store from C:\\Users\\ashut\\Downloads\\Primus\\.secrets.env"}
+{"timestamp": "2026-12-01T20:17:10.485934Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-12-01T20:17:10.506400Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-12-01T20:17:10.525234Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: browser"}
+{"timestamp": "2026-12-01T20:17:10.527233Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: documents"}
+{"timestamp": "2026-12-01T20:17:10.529748Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-12-01T20:17:10.531791Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-12-01T20:17:10.533465Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-12-01T20:17:10.533465Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-12-01T20:17:10.534465Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-12-01T20:17:10.534465Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-12-01T20:17:11.507391Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: git_learning"}
+{"timestamp": "2026-12-01T20:17:11.802355Z", "level": "INFO", "name": "errors.backend.git-learning", "message": "[GIT_LEARN] Completed scan of Primus | languages=['Python'] | frameworks=['FastAPI', 'Pydantic', 'Uvicorn']"}
+{"timestamp": "2026-12-01T20:17:11.808353Z", "level": "INFO", "name": "errors.backend.db", "message": "Initializing database at C:\\Users\\ashut\\Downloads\\Primus\\athena.db"}
+{"timestamp": "2026-12-01T20:17:11.817673Z", "level": "INFO", "name": "errors.backend.db", "message": "Database initialized successfully"}
+{"timestamp": "2026-12-01T20:19:39.506974Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-12-01T20:19:39.507974Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded secrets store from C:\\Users\\ashut\\Downloads\\Primus\\.secrets.env"}
+{"timestamp": "2026-12-01T20:19:39.874493Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-12-01T20:19:39.891944Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-12-01T20:19:39.907763Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: browser"}
+{"timestamp": "2026-12-01T20:19:39.910766Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: documents"}
+{"timestamp": "2026-12-01T20:19:39.911771Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-12-01T20:19:39.911771Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-12-01T20:19:39.912769Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-12-01T20:19:39.913284Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-12-01T20:19:39.914304Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-12-01T20:19:39.914304Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-12-01T20:19:40.728879Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: git_learning"}
+{"timestamp": "2026-12-01T20:19:40.987647Z", "level": "INFO", "name": "errors.backend.git-learning", "message": "[GIT_LEARN] Completed scan of Primus | languages=['Python'] | frameworks=['FastAPI', 'Pydantic', 'Uvicorn']"}
+{"timestamp": "2026-12-01T20:19:40.993654Z", "level": "INFO", "name": "errors.backend.db", "message": "Initializing database at C:\\Users\\ashut\\Downloads\\Primus\\athena.db"}
+{"timestamp": "2026-12-01T20:19:41.002688Z", "level": "INFO", "name": "errors.backend.db", "message": "Database initialized successfully"}
+{"timestamp": "2026-12-01T20:24:18.740563Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-12-01T20:24:18.741574Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded secrets store from C:\\Users\\ashut\\Downloads\\Primus\\.secrets.env"}
+{"timestamp": "2026-12-01T20:24:21.689178Z", "level": "INFO", "name": "errors.backend.pyro_backup", "message": "Remote backup updated: PROVIDER_OLLAMA_API_KEY"}
+{"timestamp": "2026-12-01T20:24:22.714213Z", "level": "INFO", "name": "errors.backend.pyro_backup", "message": "Remote backup updated: config.json"}
+{"timestamp": "2026-12-01T20:24:34.669931Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded .env from C:\\Users\\ashut\\Downloads\\Primus\\.env"}
+{"timestamp": "2026-12-01T20:24:34.671931Z", "level": "INFO", "name": "errors.backend.secrets", "message": "Loaded secrets store from C:\\Users\\ashut\\Downloads\\Primus\\.secrets.env"}
+{"timestamp": "2026-12-01T20:24:34.994995Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: daily_briefing"}
+{"timestamp": "2026-12-01T20:24:35.010035Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: web_search"}
+{"timestamp": "2026-12-01T20:24:35.025052Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: browser"}
+{"timestamp": "2026-12-01T20:24:35.027056Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: documents"}
+{"timestamp": "2026-12-01T20:24:35.029052Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: terminal"}
+{"timestamp": "2026-12-01T20:24:35.029052Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: filesystem"}
+{"timestamp": "2026-12-01T20:24:35.030052Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: python"}
+{"timestamp": "2026-12-01T20:24:35.030052Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: git"}
+{"timestamp": "2026-12-01T20:24:35.031061Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: ollama"}
+{"timestamp": "2026-12-01T20:24:35.031061Z", "level": "INFO", "name": "errors.backend.tools.base", "message": "Registered tool: docker"}
+{"timestamp": "2026-12-01T20:24:35.791171Z", "level": "INFO", "name": "errors.backend.jobs", "message": "Registered job: git_learning"}
+{"timestamp": "2026-12-01T20:24:36.033351Z", "level": "INFO", "name": "errors.backend.git-learning", "message": "[GIT_LEARN] Completed scan of Primus | languages=['Python'] | frameworks=['FastAPI', 'Pydantic', 'Uvicorn']"}
+{"timestamp": "2026-12-01T20:24:36.040352Z", "level": "INFO", "name": "errors.backend.db", "message": "Initializing database at C:\\Users\\ashut\\Downloads\\Primus\\athena.db"}
+{"timestamp": "2026-12-01T20:24:36.046425Z", "level": "INFO", "name": "errors.backend.db", "message": "Database initialized successfully"}

@@ -48,6 +48,27 @@ class ToolsConfig:
     web_search: bool
     browser: bool
     terminal: bool
+    documents: bool = False
+
+
+@dataclass
+class AssistantConfig:
+    """Response shaping for the language model (token-cost controls)."""
+
+    max_output_tokens: int = 2048
+    temperature: float = 0.7
+
+
+@dataclass
+class ProactiveConfig:
+    """Proactive messaging behaviour (greetings + reminders)."""
+
+    enabled: bool = True
+    min_per_day: int = 0
+    max_per_day: int = 4
+    quiet_start: int = 23
+    quiet_end: int = 7
+    reminders_enabled: bool = True
 
 
 @dataclass
@@ -88,6 +109,9 @@ class Config:
     context: ContextConfig
     # ── Global Persona (v1.3.1) ──
     persona: PersonaConfig
+    # ── Assistant response shaping + proactive engine ──
+    assistant: AssistantConfig = field(default_factory=AssistantConfig)
+    proactive: ProactiveConfig = field(default_factory=ProactiveConfig)
     # ── Multi-Provider + Multi-Model (v1.3.0) ──
     # providers: name -> {enabled, secret_ref, default_model}
     # Each provider maintains its OWN persistent configuration.
@@ -182,6 +206,7 @@ def load_config(config_path: Path = CONFIG_PATH) -> Config:
         web_search=data["tools"].get("web_search", False),
         browser=data["tools"].get("browser", False),
         terminal=data["tools"].get("terminal", False),
+        documents=data["tools"].get("documents", False),
     )
 
     desktop = DesktopConfig(
@@ -201,6 +226,22 @@ def load_config(config_path: Path = CONFIG_PATH) -> Config:
         custom_text=str(persona_raw.get("custom_text", "") or ""),
     )
 
+    assistant_raw = data.get("assistant", {}) or {}
+    assistant = AssistantConfig(
+        max_output_tokens=int(assistant_raw.get("max_output_tokens", 2048)),
+        temperature=float(assistant_raw.get("temperature", 0.7)),
+    )
+
+    proactive_raw = data.get("proactive", {}) or {}
+    proactive = ProactiveConfig(
+        enabled=bool(proactive_raw.get("enabled", True)),
+        min_per_day=int(proactive_raw.get("min_per_day", 0)),
+        max_per_day=int(proactive_raw.get("max_per_day", 4)),
+        quiet_start=int(proactive_raw.get("quiet_start", 23)),
+        quiet_end=int(proactive_raw.get("quiet_end", 7)),
+        reminders_enabled=bool(proactive_raw.get("reminders_enabled", True)),
+    )
+
     return Config(
         version=config_version,
         provider=provider,
@@ -210,6 +251,8 @@ def load_config(config_path: Path = CONFIG_PATH) -> Config:
         desktop=desktop,
         context=context,
         persona=persona,
+        assistant=assistant,
+        proactive=proactive,
         providers=providers,
         current_provider=current_provider,
         auto_enabled=auto_enabled,

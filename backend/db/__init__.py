@@ -19,6 +19,7 @@ from backend.db.schema import (
     JobStatus,
     CronSchedule,
     Notification,
+    Reminder,
     ALL_TABLES
 )
 from backend.logger import get_errors_logger
@@ -574,18 +575,161 @@ class NotificationStore:
         return notification
 
 
+def _parse_dt(value: Optional[str]) -> Optional[datetime]:
+    if not value:
+        return None
+    try:
+        return datetime.fromisoformat(value)
+    except (TypeError, ValueError):
+        return None
+
+
+class ReminderStore:
+    """Storage class for user reminders."""
+
+    async def create(self, reminder: Reminder) -> Reminder:
+        """Create a new reminder."""
+        if not reminder.reminder_id:
+            reminder.reminder_id = str(uuid.uuid4())
+        now = datetime.utcnow()
+        due = reminder.due_at or now
+        async with aiosqlite.connect(DB_PATH) as conn:
+            cursor = await conn.execute(
+                """
+                INSERT INTO reminders (
+                    reminder_id, user_id, platform, conversation_id,
+                    due_at, content, sent, created_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    reminder.reminder_id, reminder.user_id,
+                    reminder.platform, reminder.conversation_id,
+                    due.isoformat(), reminder.content,
+                    1 if reminder.sent else 0, now
+                )
+            )
+            await conn.commit()
+            reminder.id = cursor.lastrowid
+        reminder.created_at = now
+        return reminder
+
+    async def get_due(self, now: Optional[datetime] = None) -> List[Reminder]:
+        """Return unsent reminders whose due time has passed."""
+        now = now or datetime.utcnow()
+        reminders: List[Reminder] = []
+        async with aiosqlite.connect(DB_PATH) as conn:
+            cursor = await conn.execute(
+                "SELECT id, reminder_id, user_id, platform, conversation_id, "
+                "due_at, content, sent, created_at FROM reminders "
+                "WHERE sent = 0 AND due_at <= ? ORDER BY due_at ASC",
+                (now.isoformat(),)
+            )
+            async for row in cursor:
+                reminders.append(Reminder(
+                    id=row[0],
+                    reminder_id=row[1],
+                    user_id=row[2],
+                    platform=row[3] or "",
+                    conversation_id=row[4] or "",
+                    due_at=_parse_dt(row[5]),
+                    content=row[6],
+                    sent=bool(row[7]),
+                    created_at=_parse_dt(row[8]),
+                ))
+        return reminders
+
+    async def list_upcoming(self, limit: int = 20) -> List[Reminder]:
+        """Return the next unsent reminders ordered by due time."""
+        reminders: List[Reminder] = []
+        async with aiosqlite.connect(DB_PATH) as conn:
+            cursor = await conn.execute(
+                "SELECT id, reminder_id, user_id, platform, conversation_id, "
+                "due_at, content, sent, created_at FROM reminders "
+                "WHERE sent = 0 ORDER BY due_at ASC LIMIT ?",
+                (limit,)
+            )
+            async for row in cursor:
+                reminders.append(Reminder(
+                    id=row[0],
+                    reminder_id=row[1],
+                    user_id=row[2],
+                    platform=row[3] or "",
+                    conversation_id=row[4] or "",
+                    due_at=_parse_dt(row[5]),
+                    content=row[6],
+                    sent=bool(row[7]),
+                    created_at=_parse_dt(row[8]),
+                ))
+        return reminders
+
+    async def mark_sent(self, reminder_id: str) -> None:
+        """Mark a reminder as delivered."""
+        async with aiosqlite.connect(DB_PATH) as conn:
+            await conn.execute(
+                "UPDATE reminders SET sent = 1 WHERE reminder_id = ?",
+                (reminder_id,)
+            )
+            await conn.commit()
+
+    async def delete(self, reminder_id: str) -> bool:
+        """Delete a reminder by ID."""
+        async with aiosqlite.connect(DB_PATH) as conn:
+            cursor = await conn.execute(
+                "DELETE FROM reminders WHERE reminder_id = ?",
+                (reminder_id,)
+            )
+            await conn.commit()
+            return cursor.rowcount > 0
+
+
+class KVStore:
+    """Tiny persistent key/value store for runtime state."""
+
+    async def get(self, key: str) -> Optional[str]:
+        async with aiosqlite.connect(DB_PATH) as conn:
+            cursor = await conn.execute(
+                "SELECT value FROM runtime_kv WHERE key = ?", (key,)
+            )
+            row = await cursor.fetchone()
+        return row[0] if row else None
+
+    async def set(self, key: str, value: str) -> None:
+        async with aiosqlite.connect(DB_PATH) as conn:
+            await conn.execute(
+                """
+                INSERT INTO runtime_kv (key, value, updated_at)
+                VALUES (?, ?, ?)
+                ON CONFLICT(key) DO UPDATE SET
+                    value = excluded.value,
+                    updated_at = excluded.updated_at
+                """,
+                (key, value, datetime.utcnow().isoformat())
+            )
+            await conn.commit()
+
+    async def delete(self, key: str) -> None:
+        async with aiosqlite.connect(DB_PATH) as conn:
+            await conn.execute("DELETE FROM runtime_kv WHERE key = ?", (key,))
+            await conn.commit()
+
+
 __all__ = [
     "init_db",
+    "DB_PATH",
     "MemoryStore",
     "ConversationStore",
     "JobStore",
     "CronStore",
     "NotificationStore",
+    "ReminderStore",
+    "KVStore",
     "MemoryEntry",
     "ConversationMessage",
     "Job",
     "JobStatus",
     "CronSchedule",
     "Notification",
+    "Reminder",
     "MemoryLayer"
 ]

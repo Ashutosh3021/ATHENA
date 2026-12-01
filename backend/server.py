@@ -6,6 +6,7 @@ All business logic lives in backend/api/__init__.py — this module is
 purely the HTTP transport layer.
 """
 
+import hmac
 import json
 import os
 import time
@@ -19,7 +20,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, field_validator
 
-from backend.constants import BASE_DIR, CONFIG_PATH, VERSION
+from backend.constants import BASE_DIR, CONFIG_PATH, SECRETS_PATH, VERSION
 from backend.config import load_config
 from backend.exceptions import (
     ConfigNotFoundError,
@@ -56,7 +57,7 @@ async def lifespan(app: FastAPI):
     global _startup_done, _startup_error, _startup_progress
 
     from backend.startup import startup_async, shutdown_async
-    from backend.api import start_messaging, start_jobs, start_desktop
+    from backend.api import start_messaging, start_jobs, start_desktop, start_proactive
     from backend.trigger import start_keepalive, stop_keepalive
 
     # Resolve the port so the keepalive pings the right local address.
@@ -101,6 +102,7 @@ async def lifespan(app: FastAPI):
         await start_messaging()
         await start_jobs()
         await start_desktop()
+        await start_proactive()
 
         _startup_done = True
         logger.info("HTTP server startup complete.")
@@ -235,6 +237,14 @@ class SkillImportRequest(BaseModel):
 class SkillActivateRequest(BaseModel):
     name: str
     active: bool = True
+
+
+class ReminderCreateRequest(BaseModel):
+    when: str
+    content: str
+    user_id: str = "default"
+    conversation_id: str = "default"
+    platform: str = ""
 
 
 class ErrorResponse(BaseModel):
@@ -545,7 +555,9 @@ async def apply_config(payload: ConfigSubmitRequest) -> Dict[str, Any]:
         from backend.api import (
             initialize_router, initialize_memory, initialize_tools,
             initialize_messaging, initialize_jobs, initialize_desktop,
+            initialize_proactive,
             stop_messaging, start_messaging,
+            stop_proactive, start_proactive,
             get_module_states,
         )
         cfg = load_config()
@@ -560,6 +572,12 @@ async def apply_config(payload: ConfigSubmitRequest) -> Dict[str, Any]:
         except Exception as exc:
             logger.warning(f"apply_config: stop_messaging warning (non-fatal): {exc}")
 
+        try:
+            await stop_proactive()
+            logger.info("apply_config: stopped proactive engine before re-init")
+        except Exception as exc:
+            logger.warning(f"apply_config: stop_proactive warning (non-fatal): {exc}")
+
         for name, fn, args in [
             ("memory",    initialize_memory,    (cfg,)),
             ("tools",     initialize_tools,     (cfg,)),
@@ -567,6 +585,7 @@ async def apply_config(payload: ConfigSubmitRequest) -> Dict[str, Any]:
             ("router",    initialize_router,    (cfg,)),
             ("messaging", initialize_messaging, (cfg,)),
             ("desktop",   initialize_desktop,   (cfg,)),
+            ("proactive", initialize_proactive, (cfg,)),
         ]:
             try:
                 fn(*args)
@@ -583,6 +602,12 @@ async def apply_config(payload: ConfigSubmitRequest) -> Dict[str, Any]:
         except Exception as exc:
             logger.error(f"apply_config: start_messaging failed: {exc}", exc_info=True)
             errors.append(f"messaging start: {exc}")
+
+        try:
+            await start_proactive()
+        except Exception as exc:
+            logger.error(f"apply_config: start_proactive failed: {exc}", exc_info=True)
+            errors.append(f"proactive start: {exc}")
 
         # Attach per-module lifecycle states so clients can show them
         module_states = get_module_states()
@@ -1252,6 +1277,201 @@ async def list_notifications(
         raise HTTPException(status_code=500, detail=str(exc))
 
     return {"notifications": rows, "count": len(rows)}
+
+
+@app.get("/api/proactive", tags=["proactive"])
+async def get_proactive() -> Dict[str, Any]:
+    """Return the proactive engine's current status."""
+    from backend.api import get_proactive_status
+    return get_proactive_status()
+
+
+@app.get("/api/reminders", tags=["proactive"])
+async def list_reminders_endpoint(limit: int = 50) -> Dict[str, Any]:
+    """Return upcoming (unsent) reminders."""
+    _require_startup()
+    from backend.db import ReminderStore
+    store = ReminderStore()
+    reminders = await store.list_upcoming(limit)
+    return {
+        "reminders": [
+            {
+                "reminder_id": r.reminder_id,
+                "user_id": r.user_id,
+                "platform": r.platform,
+                "conversation_id": r.conversation_id,
+                "due_at": r.due_at.isoformat() if r.due_at else None,
+                "content": r.content,
+            }
+            for r in reminders
+        ],
+        "count": len(reminders),
+    }
+
+
+@app.post("/api/reminders", tags=["proactive"])
+async def create_reminder_endpoint(payload: ReminderCreateRequest) -> Dict[str, Any]:
+    """Create a reminder from the REST API."""
+    _require_startup()
+    from backend.api import create_reminder
+    return await create_reminder(
+        payload.when,
+        payload.content,
+        payload.user_id,
+        payload.conversation_id,
+        payload.platform,
+    )
+
+
+@app.delete("/api/reminders/{reminder_id}", tags=["proactive"])
+async def delete_reminder_endpoint(reminder_id: str) -> Dict[str, Any]:
+    """Delete an upcoming reminder."""
+    _require_startup()
+    from backend.db import ReminderStore
+    deleted = await ReminderStore().delete(reminder_id)
+    return {"success": deleted, "reminder_id": reminder_id}
+
+
+@app.get("/api/backup", tags=["persistence"])
+async def backup_data(include_secrets: bool = False, token: str = "") -> Dict[str, Any]:
+    """
+    Export config + database (optionally secrets) as a portable bundle.
+
+    Secret values are only included when ``BACKUP_TOKEN`` is configured and
+    matches ``token``. This lets you carry state across a redeploy on hosts
+    without a persistent disk.
+    """
+    import base64
+
+    from backend.db import DB_PATH
+
+    bundle: Dict[str, Any] = {
+        "version": 1,
+        "timestamp": time.time(),
+        "config": None,
+        "db_base64": None,
+        "secret_keys": [],
+    }
+    if CONFIG_PATH.exists():
+        try:
+            bundle["config"] = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+        except Exception as exc:
+            bundle["config_error"] = str(exc)
+    if DB_PATH.exists():
+        try:
+            bundle["db_base64"] = base64.b64encode(DB_PATH.read_bytes()).decode("ascii")
+        except OSError as exc:
+            bundle["db_error"] = str(exc)
+    if SECRETS_PATH.exists():
+        try:
+            for line in SECRETS_PATH.read_text(encoding="utf-8").splitlines():
+                if "=" in line and not line.strip().startswith("#"):
+                    bundle["secret_keys"].append(line.split("=", 1)[0].strip())
+        except OSError:
+            pass
+
+    if include_secrets:
+        required = os.getenv("BACKUP_TOKEN", "")
+        if not required or token != required:
+            raise HTTPException(
+                status_code=403,
+                detail="Backup token required to include secrets",
+            )
+        if SECRETS_PATH.exists():
+            bundle["secrets_base64"] = base64.b64encode(
+                SECRETS_PATH.read_bytes()
+            ).decode("ascii")
+    return bundle
+
+
+@app.post("/api/restore", tags=["persistence"])
+async def restore_data(payload: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Restore a bundle produced by /api/backup.
+
+    Config and database are written back; secrets require ``BACKUP_TOKEN``.
+    A process restart is recommended immediately afterwards.
+    """
+    import base64
+
+    from backend.db import DB_PATH
+
+    restored: List[str] = []
+    if payload.get("config"):
+        CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
+        tmp = CONFIG_PATH.with_suffix(".json.tmp")
+        tmp.write_text(
+            json.dumps(payload["config"], indent=2, ensure_ascii=False),
+            encoding="utf-8",
+        )
+        tmp.replace(CONFIG_PATH)
+        restored.append("config")
+    if payload.get("db_base64"):
+        try:
+            DB_PATH.write_bytes(base64.b64decode(payload["db_base64"]))
+            restored.append("database")
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=f"Invalid database: {exc}")
+    if payload.get("secrets_base64"):
+        required = os.getenv("BACKUP_TOKEN", "")
+        if not required or payload.get("token") != required:
+            raise HTTPException(
+                status_code=403,
+                detail="Backup token required to restore secrets",
+            )
+        try:
+            SECRETS_PATH.write_bytes(base64.b64decode(payload["secrets_base64"]))
+            restored.append("secrets")
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=f"Invalid secrets: {exc}")
+
+    return {
+        "success": bool(restored),
+        "restored": restored,
+        "note": "Restart the service so restored state is loaded.",
+    }
+
+
+def _require_backup_token(token: str) -> None:
+    # Ensure .env/.secrets.env values (incl. BACKUP_TOKEN) are in os.environ.
+    try:
+        from backend.secrets import reload_secrets
+
+        reload_secrets()
+    except Exception:
+        pass
+    required = os.getenv("BACKUP_TOKEN", "")
+    if not required or not hmac.compare_digest(token, required):
+        raise HTTPException(
+            status_code=403,
+            detail="BACKUP_TOKEN required for this operation",
+        )
+
+
+@app.get("/api/pyro/status", tags=["persistence"])
+async def pyro_backup_status() -> Dict[str, Any]:
+    """Report encrypted remote-backup configuration and remote row counts."""
+    from backend import pyro_backup
+
+    return await asyncio.to_thread(pyro_backup.status, True)
+
+
+@app.post("/api/pyro/sync", tags=["persistence"])
+async def pyro_backup_sync(token: str = "") -> Dict[str, Any]:
+    """Encrypt local secrets + config and push them to the Pyronites project."""
+    _require_backup_token(token)
+    from backend import pyro_backup
+
+    return await asyncio.to_thread(pyro_backup.push_all)
+
+
+@app.post("/api/pyro/restore", tags=["persistence"])
+async def pyro_backup_restore(token: str = "", force: bool = False) -> Dict[str, Any]:
+    """Pull encrypted secrets + config from the Pyronites project into local files."""
+    _require_backup_token(token)
+    from backend import pyro_backup
+
+    return await asyncio.to_thread(pyro_backup.restore, force)
 
 
 @app.get("/api/cron", tags=["scheduler"])
