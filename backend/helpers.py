@@ -1,5 +1,5 @@
 """
-Utility functions for Primus backend.
+Utility functions for ATHENA backend.
 """
 
 import signal

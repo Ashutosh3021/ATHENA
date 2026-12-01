@@ -1,5 +1,5 @@
 """
-Database schema definitions for Primus.
+Database schema definitions for ATHENA.
 """
 
 from dataclasses import dataclass, field

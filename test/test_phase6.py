@@ -33,7 +33,7 @@ async def test_terminal_tool():
     print("Testing terminal tool")
     print("="*50)
     manager = ToolManager({"terminal": True, "filesystem": True, "python": True, "git": True})
-    result = await manager.execute_tool("terminal", command="echo 'Hello, Primus!'")
+    result = await manager.execute_tool("terminal", command="echo 'Hello, ATHENA!'")
     print(f"Success: {result.success}")
     print(f"Content: {result.content}")
     if not result.success:

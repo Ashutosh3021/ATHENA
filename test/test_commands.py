@@ -1,5 +1,5 @@
 """
-Verification that Primus has exactly ONE runtime entry point (backend.api.handle_message)
+Verification that ATHENA has exactly ONE runtime entry point (backend.api.handle_message)
 and that every interface — REST API and Telegram — behaves identically through it.
 
 Covers Req: single runtime, global ProviderManager, global persona, persistent skills,

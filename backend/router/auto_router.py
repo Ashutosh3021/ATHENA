@@ -1,5 +1,5 @@
 """
-Rule-Based Auto Routing for Primus.
+Rule-Based Auto Routing for ATHENA.
 
 When Auto Mode is enabled, every chat prompt is:
 
@@ -17,6 +17,7 @@ from typing import Dict, List, Optional, Tuple
 
 from backend.providers.base import ChatCompletion, Message
 from backend.providers.manager import ProviderManager
+from backend.exceptions import ProviderError
 from backend.logger import get_ai_requests_logger
 
 logger = get_ai_requests_logger(__name__)
@@ -171,13 +172,14 @@ class AutoRouter:
 
     # ── Selection (with fallback chain) ──────────────────────────────────────
 
-    def select(self, category: str) -> Optional[Tuple[str, str]]:
+    def candidates(self, category: str) -> List[Tuple[str, str]]:
         """
-        Return the first (provider, model) candidate for `category` that is
-        configured and whose model is available.  Returns None if nothing
-        matches (caller should fall back to the current provider router).
+        Return every usable (provider, model) candidate for `category`, in
+        preference order.  Used both for selection and for runtime failover.
         """
         chain = _ROUTING_TABLE.get(category, _ROUTING_TABLE["balanced"])
+        out: List[Tuple[str, str]] = []
+        seen = set()
 
         for provider, model in chain:
             if provider == "__current__":
@@ -187,8 +189,6 @@ class AutoRouter:
                 continue
             if not self._manager.is_configured(provider):
                 continue
-            # Resolve the model: if the chain used a placeholder, take the
-            # provider's stored default.
             resolved_model = model or self._manager.get_default_model(provider)
             if not resolved_model:
                 continue
@@ -196,11 +196,24 @@ class AutoRouter:
                 # Try the provider's stored default as a final attempt.
                 fallback = self._manager.get_default_model(provider)
                 if fallback and self._manager.is_model_available(provider, fallback):
-                    return (provider, fallback)
+                    resolved_model = fallback
+                else:
+                    continue
+            key = (provider, resolved_model)
+            if key in seen:
                 continue
-            return (provider, resolved_model)
+            seen.add(key)
+            out.append(key)
 
-        return None
+        return out
+
+    def select(self, category: str) -> Optional[Tuple[str, str]]:
+        """
+        Return the preferred (provider, model) candidate for `category`.
+        Returns None if nothing is configured & available.
+        """
+        candidates = self.candidates(category)
+        return candidates[0] if candidates else None
 
     # ── Routing ──────────────────────────────────────────────────────────────
 
@@ -212,7 +225,7 @@ class AutoRouter:
         **kwargs,
     ) -> Tuple[ChatCompletion, Dict[str, str]]:
         """
-        Classify + select + call.  Returns (completion, route_info).
+        Classify + select + call, failing over through the candidate chain.
 
         route_info = {
             "mode":     "auto",
@@ -222,15 +235,17 @@ class AutoRouter:
         }
 
         If no configured candidate exists, returns None for the selection and
-        the caller is expected to fall back to the manual router.
+        the caller is expected to fall back to the manual router.  If every
+        candidate fails with a provider error, the last error is re-raised so
+        the caller can surface an actionable message.
         """
         prompt_text = "\n".join(
             m.content for m in messages if m.role in ("user", "system")
         )
         category = self.classify(prompt_text)
-        selection = self.select(category)
+        candidates = self.candidates(category)
 
-        if selection is None:
+        if not candidates:
             return None, {  # type: ignore[return-value]
                 "mode": "auto",
                 "category": category,
@@ -238,17 +253,35 @@ class AutoRouter:
                 "model": None,
             }
 
-        provider_name, model = selection
-        instance = self._manager.build_provider(provider_name, model)
-        completion = await instance.chat_completion(
-            messages, temperature=temperature, max_tokens=max_tokens, **kwargs
-        )
-        # Normalise provider name to the registry key for consistent metrics /
-        # API responses (providers themselves report their class name).
-        completion.provider = provider_name
-        return completion, {
+        last_exc: Optional[Exception] = None
+        for provider_name, model in candidates:
+            try:
+                instance = self._manager.build_provider(provider_name, model)
+                completion = await instance.chat_completion(
+                    messages, temperature=temperature, max_tokens=max_tokens, **kwargs
+                )
+            except ProviderError as exc:
+                last_exc = exc
+                logger.warning(
+                    f"auto route: {provider_name}/{model} failed "
+                    f"({type(exc).__name__}: {exc}); trying next candidate"
+                )
+                continue
+            # Normalise provider name to the registry key for consistent
+            # metrics / API responses (providers report their class name).
+            completion.provider = provider_name
+            return completion, {
+                "mode": "auto",
+                "category": category,
+                "provider": provider_name,
+                "model": model,
+            }
+
+        if last_exc is not None:
+            raise last_exc
+        return None, {  # type: ignore[return-value]
             "mode": "auto",
             "category": category,
-            "provider": provider_name,
-            "model": model,
+            "provider": None,
+            "model": None,
         }

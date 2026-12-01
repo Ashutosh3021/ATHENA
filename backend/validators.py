@@ -1,5 +1,5 @@
 """
-Validation functions for Primus config.
+Validation functions for ATHENA config.
 """
 
 from typing import Any, Dict, List

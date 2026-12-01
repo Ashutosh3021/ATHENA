@@ -1,5 +1,5 @@
 """
-Providers package for Primus AI Core.
+Providers package for ATHENA AI Core.
 """
 
 from typing import Dict, Type

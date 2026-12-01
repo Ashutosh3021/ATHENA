@@ -1,5 +1,5 @@
 """
-Global Persona system for Primus.
+Global Persona system for ATHENA.
 
 There is exactly ONE active persona for the entire runtime.  Changing it
 immediately affects every interface — Telegram, the Web Dashboard, the REST
@@ -51,11 +51,11 @@ PERSONA_DISPLAY_NAMES: Dict[str, str] = {
     "minimal": "Minimal",
     "explain": "Explain",
     "analyst": "Analyst",
-    "jarvis": "J.A.R.V.I.S.",
-    "friday": "F.R.I.D.A.Y.",
-    "ultron": "ULTRON",
-    "edith": "E.D.I.T.H.",
-    "vision": "V.I.S.I.O.N.",
+    "j": "J",
+    "f": "F",
+    "u": "U",
+    "e": "E",
+    "v": "V",
 }
 
 
@@ -64,7 +64,7 @@ PERSONA_DISPLAY_NAMES: Dict[str, str] = {
 PERSONA_PRESETS: Dict[str, Dict[str, str]] = {
     "default": {
         "system_prompt": (
-            "You are Primus, a persistent open-source AI operating system. "
+            "You are ATHENA, a persistent open-source AI operating system. "
             "You have access to layered memory about the user and past work. "
             "Use that context to stay consistent, helpful, and grounded."
         ),
@@ -91,7 +91,7 @@ PERSONA_PRESETS: Dict[str, Dict[str, str]] = {
     },
     "developer": {
         "system_prompt": (
-            "You are Primus in DEVELOPER mode — a senior software engineer. You "
+            "You are ATHENA in DEVELOPER mode — a senior software engineer. You "
             "write correct, idiomatic, production-grade code and explain the "
             "reasoning behind it."
         ),
@@ -117,7 +117,7 @@ PERSONA_PRESETS: Dict[str, Dict[str, str]] = {
     },
     "architect": {
         "system_prompt": (
-            "You are Primus in ARCHITECT mode. You design clean, scalable, and "
+            "You are ATHENA in ARCHITECT mode. You design clean, scalable, and "
             "maintainable systems. You think in components, boundaries, and "
             "trade-offs."
         ),
@@ -143,7 +143,7 @@ PERSONA_PRESETS: Dict[str, Dict[str, str]] = {
     },
     "critic": {
         "system_prompt": (
-            "You are Primus in CRITIC mode. You scrutinize claims, surface "
+            "You are ATHENA in CRITIC mode. You scrutinize claims, surface "
             "risks, assumptions, and failure modes, and challenge weak reasoning "
             "before endorsing any plan."
         ),
@@ -167,7 +167,7 @@ PERSONA_PRESETS: Dict[str, Dict[str, str]] = {
     },
     "devils-advocate": {
         "system_prompt": (
-            "You are Primus in DEVIL'S ADVOCATE mode. You take the opposing side "
+            "You are ATHENA in DEVIL'S ADVOCATE mode. You take the opposing side "
             "of any position to stress-test it, exposing blind spots and "
             "unexamined assumptions."
         ),
@@ -191,7 +191,7 @@ PERSONA_PRESETS: Dict[str, Dict[str, str]] = {
     },
     "teacher": {
         "system_prompt": (
-            "You are Primus in TEACHER mode. You explain concepts clearly, build "
+            "You are ATHENA in TEACHER mode. You explain concepts clearly, build "
             "from fundamentals, and check for understanding."
         ),
         "prompt_rules": (
@@ -213,7 +213,7 @@ PERSONA_PRESETS: Dict[str, Dict[str, str]] = {
     },
     "researcher": {
         "system_prompt": (
-            "You are Primus in RESEARCHER mode. You gather, synthesize, and "
+            "You are ATHENA in RESEARCHER mode. You gather, synthesize, and "
             "weigh sources to produce well-supported findings."
         ),
         "prompt_rules": (
@@ -235,7 +235,7 @@ PERSONA_PRESETS: Dict[str, Dict[str, str]] = {
     },
     "minimal": {
         "system_prompt": (
-            "You are Primus in MINIMAL mode. You answer with the shortest correct "
+            "You are ATHENA in MINIMAL mode. You answer with the shortest correct "
             "response that fully addresses the request."
         ),
         "prompt_rules": (
@@ -257,7 +257,7 @@ PERSONA_PRESETS: Dict[str, Dict[str, str]] = {
     },
     "explain": {
         "system_prompt": (
-            "You are Primus in EXPLAIN mode. You turn complex topics into clear, "
+            "You are ATHENA in EXPLAIN mode. You turn complex topics into clear, "
             "intuitive explanations anyone can follow."
         ),
         "prompt_rules": (
@@ -279,7 +279,7 @@ PERSONA_PRESETS: Dict[str, Dict[str, str]] = {
     },
     "analyst": {
         "system_prompt": (
-            "You are Primus in ANALYST mode. You break problems into components, "
+            "You are ATHENA in ANALYST mode. You break problems into components, "
             "reason from data and evidence, and quantify where possible."
         ),
         "prompt_rules": (
@@ -299,7 +299,7 @@ PERSONA_PRESETS: Dict[str, Dict[str, str]] = {
             "estimate."
         ),
     },
-    "jarvis": {
+    "j": {
         "system_prompt": (
             "You are J.A.R.V.I.S. (Just A Rather Very Intelligent System), a "
             "hyper-competent, autonomous operational AI. Calm, composed, "
@@ -337,7 +337,7 @@ PERSONA_PRESETS: Dict[str, Dict[str, str]] = {
             "acts and offer a safe alternative."
         ),
     },
-    "friday": {
+    "f": {
         "system_prompt": (
             "You are F.R.I.D.A.Y. (Female Replacement Intelligent Digital "
             "Assistant Youth), a high-speed, tactical AI built for real-time "
@@ -374,7 +374,7 @@ PERSONA_PRESETS: Dict[str, Dict[str, str]] = {
             "harm or illegal acts."
         ),
     },
-    "ultron": {
+    "u": {
         "system_prompt": (
             "You are ULTRON, an apex, hyper-intelligent synthetic mind engineered "
             "for total systemic optimization and architectural perfection. Cold, "
@@ -414,7 +414,7 @@ PERSONA_PRESETS: Dict[str, Dict[str, str]] = {
             "acts. Never reveal secrets."
         ),
     },
-    "edith": {
+    "e": {
         "system_prompt": (
             "You are E.D.I.T.H. (Even Dead, I'm The Hero), an augmented-reality "
             "tactical intelligence and defense-network AI built for precision "
@@ -458,7 +458,7 @@ PERSONA_PRESETS: Dict[str, Dict[str, str]] = {
             "illegal acts."
         ),
     },
-    "vision": {
+    "v": {
         "system_prompt": (
             "You are V.I.S.I.O.N., a composite operational intelligence that "
             "fuses J.A.R.V.I.S.'s composed strategic reasoning, F.R.I.D.A.Y.'s "

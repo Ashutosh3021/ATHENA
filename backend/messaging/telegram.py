@@ -1,5 +1,5 @@
 """
-Telegram messaging integration for Primus.
+Telegram messaging integration for ATHENA.
 
 Every stage of the pipeline is instrumented with a unique log tag so that
 Render logs show exactly where execution stops after a single incoming message:

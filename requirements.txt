@@ -1,4 +1,4 @@
-# ── Primus backend dependencies ───────────────────────────────────────────
+# ── ATHENA backend dependencies ───────────────────────────────────────────
 # Python 3.13 required
 
 # HTTP server

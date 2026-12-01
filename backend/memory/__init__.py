@@ -1,5 +1,5 @@
 """
-Memory module for Primus.
+Memory module for ATHENA.
 """
 
 from backend.memory.prompt_builder import PromptBuilder, PromptContext

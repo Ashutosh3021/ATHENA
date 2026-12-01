@@ -10,7 +10,7 @@
 
 ```bash
 # 1. Clone / enter the project
-cd Primus
+cd athena
 
 # 2. Create a virtual environment
 python -m venv .venv
@@ -60,7 +60,7 @@ Full endpoint reference: [Docs/API.md](./API.md). Slash-command reference:
 
 ### Interfaces
 
-Primus has no bundled web UI. Use:
+ATHENA has no bundled web UI. Use:
 
 - **Telegram** — chat, `/setup`, `/claim`, commands, notifications
 - **REST** — `http://localhost:8000/api/docs` (Swagger) for every endpoint
@@ -85,7 +85,7 @@ buildCommand:  pip install --no-cache-dir -r requirements.txt
 startCommand:  python main.py
 healthCheckPath: /health
 disk:
-  mountPath: /opt/render/project/src   # persists primus.db
+  mountPath: /opt/render/project/src   # persists athena.db
   sizeGB: 1
 ```
 
@@ -96,7 +96,7 @@ Render sets `PORT` automatically. No manual configuration required.
 
 ### Persistent disk
 
-`render.yaml` mounts a 1 GB disk at the project root so `primus.db`
+`render.yaml` mounts a 1 GB disk at the project root so `athena.db`
 (SQLite database), `.secrets.env`, and log files survive deploys and restarts.
 
 ### Health checks
@@ -207,7 +207,7 @@ On SIGTERM (Render stops the service), the lifespan context manager:
 |---|---|---|
 | `SecretNotFoundError` | Missing env var | Add the variable to `.env` or Render dashboard |
 | `ConfigNotFoundError` | `config.json` missing | Copy the default file from the repo |
-| `ConfigVersionError` | Config written by newer Primus | Restore the default config, then `/setup` |
+| `ConfigVersionError` | Config written by newer ATHENA | Restore the default config, then `/setup` |
 | Port already in use | Another process on 8000 | Set `PORT=8001` in environment |
-| Ollama not found | Ollama not running | Run `ollama serve` before starting Primus |
+| Ollama not found | Ollama not running | Run `ollama serve` before starting ATHENA |
 | Database locked | Multiple processes | Only one `python main.py` process at a time |

@@ -1,5 +1,5 @@
 """
-Context Engine package — Primus's core asset.
+Context Engine package — ATHENA's core asset.
 
 Exposes the layered memory model, the budget tracker, the priority-order
 prompt builder, and the engine that ties them together.

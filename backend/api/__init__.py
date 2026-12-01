@@ -1,5 +1,5 @@
 """
-Internal API module for Primus backend.
+Internal API module for ATHENA backend.
 
 Initialization functions follow the three-state module lifecycle:
 
@@ -20,7 +20,14 @@ from backend.providers.manager import ProviderManager
 from backend.router import AIRouter
 from backend.router.auto_router import AutoRouter, TASK_CATEGORIES
 from backend.secrets import get_secret, set_secret
-from backend.exceptions import ConfigInvalidError, SecretNotFoundError
+from backend.exceptions import (
+    ConfigInvalidError,
+    ProviderAuthError,
+    ProviderError,
+    ProviderQuotaError,
+    ProviderRateLimitError,
+    SecretNotFoundError,
+)
 from backend.lifecycle import get_module_registry, ModuleState
 from backend.logger import get_errors_logger
 from backend.db import (
@@ -495,9 +502,10 @@ def set_model(model: str) -> dict:
     """
     Change only the CURRENT provider's default model (command: /model <model>).
 
-    Validation is strict: if the model is NOT in the provider's known catalog
-    we DO NOT guess, fuzzy-match, or silently switch.  We return an explicit
-    error listing the available models instead.
+    Any syntactically valid model ID is accepted, including IDs the curated
+    catalog does not list yet (e.g. a newly released or provider-specific
+    model).  Invalid IDs are rejected with guidance instead of silently
+    switching.
     """
     global _router
     model = (model or "").strip()
@@ -510,7 +518,10 @@ def set_model(model: str) -> dict:
         return {
             "ok": False,
             "provider": name,
-            "error": f"Model not available for provider {name}",
+            "error": (
+                "Invalid model id. Use letters, digits, and . _ : / @ + - "
+                "(up to 128 characters), e.g. gpt-4o or openai/gpt-4o."
+            ),
             "available_models": available,
         }
 
@@ -529,6 +540,7 @@ def set_model(model: str) -> dict:
         "ok": True,
         "provider": name,
         "model": model,
+        "custom": model not in _manager.available_models(name),
         "auto_enabled": _auto_enabled,
     }
 
@@ -587,8 +599,9 @@ def apply_provider_setup(name: str, model: str, api_key: str | None = None) -> d
         )
     if not _manager.is_model_available(name, model):
         raise ConfigInvalidError(
-            f"Model not available for provider {name}: {model!r}. "
-            f"Available: {_manager.available_models(name)}"
+            f"Invalid model id for provider {name}: {model!r}. "
+            "Use letters, digits, and . _ : / @ + - "
+            f"(suggestions: {_manager.available_models(name)})"
         )
 
     cfg = _manager.get_provider_config(name) or {}
@@ -631,7 +644,7 @@ def handle_command(text: str) -> tuple[bool, dict]:
       /provider              list providers + current provider
       /provider <name>       switch active provider (restores its model)
       /model                 list models + current model for active provider
-      /model <model>         change current provider's model (strict validation)
+      /model <model>         change current provider's model (any valid id)
       /auto                  toggle Auto Mode
     """
     if _manager is None:
@@ -685,11 +698,13 @@ def handle_command(text: str) -> tuple[bool, dict]:
                 f"Current provider: {cur_provider}",
                 f"Current model:    {cur_model}",
                 "",
-                "Available models:",
+                "Suggested models:",
             ]
             for m in available:
                 marker = "→" if m == cur_model else " "
                 lines.append(f"  {marker} {m}")
+            lines.append("")
+            lines.append("Send /model <id> with any valid model id (custom ids allowed).")
             return (True, {
                 "command": "model",
                 "ok": True,
@@ -703,8 +718,10 @@ def handle_command(text: str) -> tuple[bool, dict]:
         if not res.get("ok"):
             available = res.get("available_models", [])
             res["content"] = (
-                f"Unknown model: {parts[1]!r}\n"
-                f"Available models for {res.get('provider', _current_provider)}:\n"
+                f"Invalid model id: {parts[1]!r}\n"
+                "Use letters, digits, and . _ : / @ + - "
+                "(up to 128 characters).\n"
+                f"Suggested models for {res.get('provider', _current_provider)}:\n"
                 + "\n".join(f"  - {m}" for m in available)
             )
         return (True, res)
@@ -1015,7 +1032,8 @@ def _command_content(cmd: dict) -> str:
             f" (model: {cmd.get('model')})" if cmd.get("model") else ""
         )
     if c == "model":
-        return f"Model → {cmd.get('provider')} :: {cmd.get('model')}"
+        suffix = " (custom id)" if cmd.get("custom") else ""
+        return f"Model → {cmd.get('provider')} :: {cmd.get('model')}{suffix}"
     return cmd.get("error") or "OK"
 
 
@@ -1097,9 +1115,10 @@ def handle_persona_command(text: str) -> tuple[bool, dict]:
         })
 
     # Known preset → switch to it.
-    if arg in PERSONA_PRESETS:
+    preset = arg.lower()
+    if preset in PERSONA_PRESETS:
         try:
-            mgr.set_active(arg)
+            mgr.set_active(preset)
         except Exception as exc:
             return (True, {
                 "command": "persona", "ok": False, "error": str(exc),
@@ -1368,8 +1387,56 @@ async def _combine_skill_prompts(invoked_name: str | None = None) -> str | None:
     return "\n\n".join(parts) if parts else None
 
 
+def _provider_error_reply(exc: ProviderError) -> dict:
+    """Turn a provider failure into an actionable reply instead of a crash."""
+    provider = getattr(exc, "provider", "") or (_current_provider or "unknown")
+    model = ""
+    if _manager is not None and _current_provider:
+        model = _manager.get_default_model(_current_provider)
+
+    if isinstance(exc, ProviderAuthError):
+        content = (
+            f"Authentication failed for {provider}.\n"
+            "The API key is invalid, expired, or revoked.\n"
+            "Fix the key with /setup, or switch provider with /provider <name>."
+        )
+        code = "provider_auth"
+    elif isinstance(exc, ProviderQuotaError):
+        content = (
+            f"Quota exhausted for {provider}.\n"
+            "The account is out of credits or the model's token budget is spent.\n"
+            "Top up or replace the key with /setup, switch with /provider <name>, "
+            "or enable /auto to route around it."
+        )
+        code = "provider_quota"
+    elif isinstance(exc, ProviderRateLimitError):
+        content = (
+            f"Rate limit reached for {provider}.\n"
+            "Wait a few seconds and retry, switch with /provider <name>, "
+            "or enable /auto for automatic failover."
+        )
+        code = "provider_rate_limit"
+    else:
+        content = (
+            f"Provider request failed for {provider}: {exc}\n"
+            "Check the model with /model, try /provider <name>, or run /setup."
+        )
+        code = "provider_error"
+
+    return {
+        "ok": False,
+        "error": str(exc),
+        "error_code": code,
+        "content": content,
+        "provider": provider,
+        "model": model or None,
+        "route": {"mode": "error", "provider": provider, "model": model or None},
+    }
+
+
 async def run_chat(text: str, user_id: str, conversation_id: str) -> dict:
-    """Normal chat path: build prompt → route → persist. Raises on failure."""
+    """Normal chat path: build prompt → route → persist. Provider errors are
+    returned as an actionable reply; other failures still raise."""
     _metrics = get_metrics_registry()
     # Active skills are loaded automatically by the Prompt Builder.
     skill_instructions = await _combine_skill_prompts()
@@ -1380,9 +1447,14 @@ async def run_chat(text: str, user_id: str, conversation_id: str) -> dict:
 
     import time as _time
     _t0 = _time.monotonic()
-    completion, route_info = await route_chat(
-        messages, temperature=0.7, max_tokens=None
-    )
+    try:
+        completion, route_info = await route_chat(
+            messages, temperature=0.7, max_tokens=None
+        )
+    except ProviderError as exc:
+        logger.warning(f"Chat provider failure ({type(exc).__name__}): {exc}")
+        _metrics.increment("ai.calls_error", {"provider": getattr(exc, "provider", "unknown")})
+        return _provider_error_reply(exc)
     _latency_ms = int((_time.monotonic() - _t0) * 1000)
 
     _provider = completion.provider or "unknown"
@@ -1422,9 +1494,16 @@ async def run_skill(skill: dict, text: str, user_id: str, conversation_id: str) 
 
     import time as _time
     _t0 = _time.monotonic()
-    completion, route_info = await route_chat(
-        messages, temperature=0.7, max_tokens=None
-    )
+    try:
+        completion, route_info = await route_chat(
+            messages, temperature=0.7, max_tokens=None
+        )
+    except ProviderError as exc:
+        logger.warning(f"Skill provider failure ({type(exc).__name__}): {exc}")
+        _metrics.increment("ai.calls_error", {"provider": getattr(exc, "provider", "unknown")})
+        reply = _provider_error_reply(exc)
+        reply["skill"] = skill.get("name")
+        return reply
     _latency_ms = int((_time.monotonic() - _t0) * 1000)
 
     _provider = completion.provider or "unknown"

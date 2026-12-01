@@ -1,6 +1,6 @@
 # HTTP API Reference
 
-Primus exposes a FastAPI server. Interactive docs are available at
+ATHENA exposes a FastAPI server. Interactive docs are available at
 `/api/docs` (Swagger) and `/api/redoc` (ReDoc). All endpoints return structured
 JSON. This document is the canonical list of every endpoint in v1.3.1.
 
@@ -43,9 +43,9 @@ JSON. This document is the canonical list of every endpoint in v1.3.1.
 | Method | Path | Description |
 |---|---|---|
 | GET | `/api/providers` | All configured providers + per-provider state |
-| GET | `/api/models` | Available models for the active/current provider |
+| GET | `/api/models` | Suggested models for the active/current provider |
 | POST | `/api/provider` | Switch active provider `{ "provider": "openai" }` |
-| POST | `/api/model` | Switch active model `{ "model": "gpt-4o" }` |
+| POST | `/api/model` | Switch active model `{ "model": "gpt-4o" }` (any valid id, custom allowed) |
 | POST | `/api/auto` | Toggle Auto Router `{ "enabled": true }` |
 
 ---

@@ -4,9 +4,10 @@ Test script for Phase 5 - Jobs, scheduler, notifications.
 
 import asyncio
 import sys
+from pathlib import Path
 
 # Add parent dir to path
-sys.path.insert(0, 'c:/Users/ashut/Downloads/Primus')
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from backend.config import load_config
 from backend.db import init_db, Job, JobStatus

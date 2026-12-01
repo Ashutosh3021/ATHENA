@@ -1,5 +1,5 @@
 """
-Global Skills system for Primus.
+Global Skills system for ATHENA.
 
 Skills are reusable instruction sets stored in the shared, persistent memory
 (the ``skills`` context layer).  Any interface can create one with

@@ -1,6 +1,6 @@
 
 """
-Structured logging with redaction for Primus backend.
+Structured logging with redaction for ATHENA backend.
 """
 import json
 import logging

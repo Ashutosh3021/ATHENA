@@ -1,6 +1,6 @@
 # Execution Plan
 
-This is the tactical, week-by-week plan for building Primus. It maps directly onto ROADMAP.md's phases but breaks each into concrete daily/weekly deliverables so progress is trackable and stalling is visible early.
+This is the tactical, week-by-week plan for building ATHENA. It maps directly onto ROADMAP.md's phases but breaks each into concrete daily/weekly deliverables so progress is trackable and stalling is visible early.
 
 Assumption: solo build, part-time around coursework — adjust pace, not order, if actual availability differs.
 

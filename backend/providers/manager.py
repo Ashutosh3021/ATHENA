@@ -1,5 +1,5 @@
 """
-ProviderManager — the in-memory authority for Primus' multi-provider state.
+ProviderManager — the in-memory authority for ATHENA' multi-provider state.
 
 Holds the resolved provider configuration map (one entry per supported
 provider, each with its own enabled flag, secret_ref and default_model) and

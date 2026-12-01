@@ -1,5 +1,5 @@
 """
-Groq provider implementation for Primus.
+Groq provider implementation for ATHENA.
 """
 
 from backend.providers.openai_base import OpenAICompatibleProvider

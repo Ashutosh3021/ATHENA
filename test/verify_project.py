@@ -1,5 +1,5 @@
 """
-Primus project verification script.
+ATHENA project verification script.
 
 Checks folder structure, imports, configuration, providers, messaging,
 desktop, jobs, memory, scheduler, notifications, tools, database, and
@@ -492,7 +492,7 @@ async def verify_database() -> None:
         await init_db()
         check("Database init_db() succeeds", True)
         from backend.db import DB_PATH
-        check("primus.db file created", DB_PATH.exists())
+        check("athena.db file created", DB_PATH.exists())
     except Exception as exc:
         check("Database initialisation", False, str(exc))
 
@@ -556,7 +556,7 @@ def verify_dead_code() -> None:
 # ─────────────────────────────────────────────────────────────────────────────
 async def main() -> None:
     print("=" * 70)
-    print("  PRIMUS — Project Verification Report")
+    print("  ATHENA — Project Verification Report")
     print("=" * 70)
 
     verify_structure()

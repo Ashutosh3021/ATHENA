@@ -1,5 +1,5 @@
 """
-Git Learning module for Primus.
+Git Learning module for ATHENA.
 
 Scans a local git repository and extracts a structured summary:
   - Repository purpose (from README)

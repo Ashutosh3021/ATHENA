@@ -1,5 +1,5 @@
 """
-Module lifecycle management for Primus backend.
+Module lifecycle management for ATHENA backend.
 
 Every optional module lives in exactly one of three states:
 

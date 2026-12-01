@@ -1,19 +1,24 @@
 """
-Curated model catalog for every supported Primus provider.
+Model catalog for every supported ATHENA provider.
 
 Used for:
-  * validating a user-selected model (requirement: NO fuzzy matching —
-    an unknown model must be rejected with a clear "available models" list)
+  * suggesting a user-selected model (the catalog is a curated starting
+    point, not a hard allow-list — any valid model ID is accepted so users
+    can target new or provider-specific models)
   * populating the per-provider model selector in /setup
   * providing sensible defaults per provider
   * rule-based auto routing (see backend/router/auto_router.py)
 
-The catalog is intentionally a *static allow-list*.  We never guess or
-silently substitute a model — if it is not in this list (and the provider is
-not Ollama) the selection is rejected.
+A model ID is accepted when it is non-empty and matches
+``[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,127}`` — e.g. ``gpt-4o``,
+``anthropic/claude-sonnet-4-5``, ``meta-llama/llama-3.3-70b-instruct:free``,
+or ``qwen2.5:7b``.  Bad IDs surface as provider errors at request time.
 """
 
+import re
 from typing import Dict, List
+
+_MODEL_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/@+\-]{0,127}$")
 
 # Known model IDs per provider.  These are real, currently-served model IDs.
 MODEL_CATALOG: Dict[str, List[str]] = {
@@ -87,7 +92,7 @@ DEFAULT_MODEL_BY_PROVIDER: Dict[str, str] = {
 
 
 def get_model_catalog(provider: str) -> List[str]:
-    """Return the known model list for a provider (empty for Ollama)."""
+    """Return the suggested model list for a provider (empty for Ollama)."""
     return list(MODEL_CATALOG.get(provider, []))
 
 
@@ -96,16 +101,26 @@ def get_default_model(provider: str) -> str:
     return DEFAULT_MODEL_BY_PROVIDER.get(provider, "")
 
 
+def is_valid_model_id(model: str) -> bool:
+    """True when `model` looks like a usable provider model identifier."""
+    return bool(_MODEL_ID_RE.match((model or "").strip()))
+
+
+def is_known_model(provider: str, model: str) -> bool:
+    """True when `model` appears in the curated catalog for `provider`."""
+    return (model or "").strip() in MODEL_CATALOG.get(provider, [])
+
+
 def is_model_available(provider: str, model: str) -> bool:
     """
-    Return True if `model` is a valid choice for `provider`.
+    Return True if `model` may be used with `provider`.
 
-    Ollama is special: any model string is accepted because we cannot know
-    which local models the user has pulled.  Every other provider must match
-    an entry in MODEL_CATALOG exactly — no fuzzy matching, ever.
+    The catalog is a set of suggestions, not a hard allow-list: any
+    syntactically valid model ID is accepted so a user can select a model the
+    catalog does not know about yet.  Provider-side validation still happens
+    on the first request, and failures are reported clearly.
     """
+    model = (model or "").strip()
     if not model:
         return False
-    if provider == "ollama":
-        return True
-    return model in MODEL_CATALOG.get(provider, [])
+    return is_valid_model_id(model)

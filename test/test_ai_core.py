@@ -1,5 +1,5 @@
 """
-Test script for Primus AI Core.
+Test script for ATHENA AI Core.
 """
 
 import asyncio
@@ -50,7 +50,7 @@ async def test_router_initialization():
 
 async def main():
     print("=" * 50)
-    print("Primus AI Core Test Suite")
+    print("ATHENA AI Core Test Suite")
     print("=" * 50 + "\n")
     
     await test_provider_registry()

@@ -1,27 +1,27 @@
 """
-Ownership and setup gating for Primus.
+Ownership and setup gating for ATHENA.
 
-Primus is multi-user: anyone who can reach the bot can chat. Reconfiguring the
+ATHENA is multi-user: anyone who can reach the bot can chat. Reconfiguring the
 shared provider/model/personality is restricted to an "owner" so concurrent
 users cannot overwrite each other's setup.
 
 Owner resolution order:
-  1. ``PRIMUS_OWNER_ID`` environment variable
+  1. ``ATHENA_OWNER_ID`` environment variable
   2. ``config.json`` -> ``{"owner": {"telegram_user_id": "..."}}``
-  3. Trust-on-first-use: when neither an owner nor ``PRIMUS_SETUP_CODE`` is
+  3. Trust-on-first-use: when neither an owner nor ``ATHENA_SETUP_CODE`` is
      configured, the first user to run ``/setup`` becomes the owner.
 
-Set ``PRIMUS_SETUP_CODE`` to require ``/claim <code>`` before ownership is
-granted. Set ``PRIMUS_ALLOW_ALL_SETUP=true`` to let every user reconfigure.
+Set ``ATHENA_SETUP_CODE`` to require ``/claim <code>`` before ownership is
+granted. Set ``ATHENA_ALLOW_ALL_SETUP=true`` to let every user reconfigure.
+The legacy ``PRIMUS_*`` names are still read as a fallback.
 """
 
 from __future__ import annotations
 
 import json
-import os
 from typing import Optional, Tuple
 
-from backend.constants import CONFIG_PATH
+from backend.constants import CONFIG_PATH, env
 from backend.logger import get_errors_logger
 
 logger = get_errors_logger(__name__)
@@ -42,21 +42,21 @@ def _read_config() -> dict:
 
 
 def get_owner_id() -> Optional[str]:
-    env = os.getenv("PRIMUS_OWNER_ID")
-    if env and env.strip():
-        return env.strip()
+    value = env("OWNER_ID")
+    if value and value.strip():
+        return value.strip()
     owner = _read_config().get("owner") or {}
-    value = owner.get("telegram_user_id")
-    return str(value) if value else None
+    owner_id = owner.get("telegram_user_id")
+    return str(owner_id) if owner_id else None
 
 
 def get_setup_code() -> Optional[str]:
-    code = os.getenv("PRIMUS_SETUP_CODE")
+    code = env("SETUP_CODE")
     return code.strip() if code and code.strip() else None
 
 
 def allow_all_setup() -> bool:
-    return _truthy(os.getenv("PRIMUS_ALLOW_ALL_SETUP"))
+    return _truthy(env("ALLOW_ALL_SETUP"))
 
 
 def is_owner(user_id: str) -> bool:
@@ -81,8 +81,8 @@ def claim(user_id: str, code: str = "") -> Tuple[bool, str]:
     owner = get_owner_id()
     if owner:
         if str(user_id) == owner:
-            return True, "You are already the Primus owner."
-        return False, "Primus already has an owner."
+            return True, "You are already the ATHENA owner."
+        return False, "ATHENA already has an owner."
     expected = get_setup_code()
     if expected and (code or "").strip() != expected:
         return False, "Invalid setup code."
@@ -94,7 +94,7 @@ def ensure_setup_allowed(user_id: str) -> Tuple[bool, Optional[str]]:
     """Return ``(allowed, reason)``.
 
     ``reason`` is ``None`` when allowed, otherwise ``"claim"`` (an owner must
-    be claimed first) or ``"owner"`` (someone else owns Primus).
+    be claimed first) or ``"owner"`` (someone else owns ATHENA).
     """
     if setup_allowed(user_id):
         return True, None

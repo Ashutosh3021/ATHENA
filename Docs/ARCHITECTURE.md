@@ -1,6 +1,6 @@
 # Architecture
 
-This document describes how Primus is structured internally: the top-level interfaces, how data flows between them, and how each feature maps to concrete modules.
+This document describes how ATHENA is structured internally: the top-level interfaces, how data flows between them, and how each feature maps to concrete modules.
 
 ---
 
@@ -153,7 +153,7 @@ Reads "version" field
    ↓
 version < current? → run migration chain (v1 → v2 → v3 ...) → in-memory upgraded config
 version == current? → use as-is
-version > current? → fail fast: "config was written by a newer version of Primus"
+version > current? → fail fast: "config was written by a newer version of ATHENA"
 ```
 
 Each migration is a small, pure function: `migrate_v1_to_v2(config) → config`. Migrations are additive and never delete fields the user hasn't asked to remove — a missing new field gets a safe default, not a crash.
@@ -208,7 +208,7 @@ Supported → proceed
 Not supported → fail early with a clear message, or fall back to a capable provider if one is configured
 ```
 
-This turns "the model silently ignored the image" into "Primus told the user upfront that the configured provider doesn't support vision." Capability flags are stored as static metadata per adapter, not queried live — they change rarely enough that a manual update on provider API changes is acceptable for v1.
+This turns "the model silently ignored the image" into "ATHENA told the user upfront that the configured provider doesn't support vision." Capability flags are stored as static metadata per adapter, not queried live — they change rarely enough that a manual update on provider API changes is acceptable for v1.
 
 ### 4b. Provider Manager (multi-provider)
 
@@ -314,12 +314,12 @@ System Prompt · Prompt Rules · Behavior · Response Style · Constraints
 ```
 
 Presets: `default`, `developer`, `architect`, `critic`, `devils-advocate`,
-`teacher`, `researcher`, `minimal`, `explain`, `analyst`, `jarvis`, `friday`,
-`ultron`, `edith`, `vision`. The last five are film-inspired:
-J.A.R.V.I.S. (composed strategic operations), F.R.I.D.A.Y. (fast tactical
-co-pilot), ULTRON (ruthless architectural critique), E.D.I.T.H. (clinical HUD
-telemetry), and V.I.S.I.O.N. (composite of all four, deliberately denser and
-token-heavier).
+`teacher`, `researcher`, `minimal`, `explain`, `analyst`, `j`, `f`, `u`, `e`,
+`v`. The last five are film-inspired, named by initial:
+**J** (J.A.R.V.I.S., composed strategic operations), **F** (F.R.I.D.A.Y., fast
+tactical co-pilot), **U** (ULTRON, ruthless architectural critique), **E**
+(E.D.I.T.H., clinical HUD telemetry), and **V** (V.I.S.I.O.N., composite of all
+four, deliberately denser and token-heavier).
 
 State:
 

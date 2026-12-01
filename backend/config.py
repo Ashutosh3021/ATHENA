@@ -1,5 +1,5 @@
 """
-Configuration loading and validation for Primus backend.
+Configuration loading and validation for ATHENA backend.
 """
 
 import json
@@ -76,7 +76,7 @@ class PersonaConfig:
 
 @dataclass
 class Config:
-    """Full Primus configuration."""
+    """Full ATHENA configuration."""
 
     version: int
     provider: ProviderConfig
@@ -127,7 +127,7 @@ def load_config(config_path: Path = CONFIG_PATH) -> Config:
     if config_version > VERSION:
         raise ConfigVersionError(
             f"Config version {config_version} is newer than supported version {VERSION}. "
-            "Please update Primus."
+            "Please update ATHENA."
         )
 
     # ── Multi-provider map (v1.3.0) ──

@@ -1,5 +1,5 @@
 """
-Base messaging interface for Primus.
+Base messaging interface for ATHENA.
 """
 
 from abc import ABC, abstractmethod

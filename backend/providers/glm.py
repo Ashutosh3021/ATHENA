@@ -1,5 +1,5 @@
 """
-GLM (Zhipu AI) provider implementation for Primus.
+GLM (Zhipu AI) provider implementation for ATHENA.
 """
 
 from backend.providers.openai_base import OpenAICompatibleProvider

@@ -1,5 +1,5 @@
 """
-Anthropic provider implementation for Primus.
+Anthropic provider implementation for ATHENA.
 """
 
 import httpx

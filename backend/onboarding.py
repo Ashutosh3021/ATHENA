@@ -1,8 +1,8 @@
 """
-In-chat onboarding for Primus.
+In-chat onboarding for ATHENA.
 
 This module owns the conversational setup flow so a user can configure
-Primus from Telegram (or any interface that reaches the single runtime)
+ATHENA from Telegram (or any interface that reaches the single runtime)
 instead of a separate web UI:
 
     personality -> provider -> API key -> model -> confirm -> apply
@@ -30,7 +30,7 @@ from backend.exceptions import ConfigInvalidError
 from backend.logger import get_errors_logger, register_secret
 from backend.persona import PERSONA_DISPLAY_NAMES, PERSONA_PRESETS
 from backend.providers import PROVIDER_REGISTRY
-from backend.providers.models_catalog import get_model_catalog
+from backend.providers.models_catalog import get_model_catalog, is_valid_model_id
 
 logger = get_errors_logger(__name__)
 
@@ -122,7 +122,7 @@ def _is_configured() -> bool:
 
 def _help_text() -> str:
     return (
-        "Primus is ready.\n\n"
+        "ATHENA is ready.\n\n"
         "Send a message to chat, or use:\n"
         "  /setup     reconfigure provider, model, and personality\n"
         "  /persona   change personality\n"
@@ -135,22 +135,22 @@ def _help_text() -> str:
 def _not_owner_text() -> str:
     if owner_mod.get_setup_code():
         return (
-            "Only the Primus owner can reconfigure it.\n\n"
+            "Only the ATHENA owner can reconfigure it.\n\n"
             "If you are the owner, claim it first:\n"
             "  /claim <code>\n\n"
             "Everyone can still chat normally."
         )
     return (
-        "Primus already has an owner, so shared settings are locked.\n\n"
+        "ATHENA already has an owner, so shared settings are locked.\n\n"
         "Everyone can still chat normally. Ask the owner to reconfigure, or "
-        "set PRIMUS_ALLOW_ALL_SETUP=true on the server to allow all users."
+        "set ATHENA_ALLOW_ALL_SETUP=true on the server to allow all users."
     )
 
 
 def _persona_prompt() -> str:
     names = _persona_names()
     return (
-        "PRIMUS SETUP (1/4) - Personality\n\n"
+        "ATHENA SETUP (1/4) - Personality\n\n"
         "Choose the assistant's personality:\n\n"
         f"{_numbered(names, _persona_label)}\n\n"
         "Reply with a number or the name.\n"
@@ -175,7 +175,7 @@ def _provider_prompt() -> str:
         lines.append(f"{i}. {PROVIDER_DISPLAY.get(name, name)}{suffix}")
 
     return (
-        "PRIMUS SETUP (2/4) - Provider\n\n"
+        "ATHENA SETUP (2/4) - Provider\n\n"
         "Choose your AI provider:\n\n"
         f"{chr(10).join(lines)}\n\n"
         "Reply with a number or the name, or /cancel to abort."
@@ -185,7 +185,7 @@ def _provider_prompt() -> str:
 def _api_key_prompt(provider: str) -> str:
     env_key = f"PROVIDER_{provider.upper()}_API_KEY"
     return (
-        "PRIMUS SETUP (3/4) - API key\n\n"
+        "ATHENA SETUP (3/4) - API key\n\n"
         f"Send your {PROVIDER_DISPLAY.get(provider, provider)} API key.\n\n"
         "Security: I will delete your message from this chat as soon as the "
         "key is stored. Telegram still processes messages on its servers, so "
@@ -199,16 +199,17 @@ def _model_prompt(provider: str) -> str:
     models = get_model_catalog(provider)
     if provider == "ollama" or not models:
         return (
-            "PRIMUS SETUP (4/4) - Model\n\n"
+            "ATHENA SETUP (4/4) - Model\n\n"
             "Send the exact Ollama model name you have pulled "
             "(run `ollama list` to see them). Example: llama3.2\n\n"
             "/cancel to abort."
         )
     return (
-        "PRIMUS SETUP (4/4) - Model\n\n"
+        "ATHENA SETUP (4/4) - Model\n\n"
         f"Choose a model for {PROVIDER_DISPLAY.get(provider, provider)}:\n\n"
         f"{_numbered(models, lambda m: m)}\n\n"
-        "Reply with a number or the exact model ID, or /cancel to abort."
+        "Reply with a number, or send any valid model ID (custom IDs are "
+        "allowed), or /cancel to abort."
     )
 
 
@@ -347,7 +348,7 @@ async def step(text: str, user_id: str, conversation_id: str) -> Dict[str, objec
                 "command": "setup",
                 "ok": True,
                 "state": "custom_persona",
-                "content": "Send the personality instructions you want Primus to follow.",
+                "content": "Send the personality instructions you want ATHENA to follow.",
             }
         choice = _resolve_choice(t, _persona_names())
         if choice is None:
@@ -468,13 +469,24 @@ async def step(text: str, user_id: str, conversation_id: str) -> Dict[str, objec
         if provider == "ollama" or not models:
             model = t
         else:
-            model = _resolve_choice(t, models)
+            choice = _resolve_choice(t, models)
+            if choice:
+                model = choice
+            elif t.isdigit():
+                model = ""  # out-of-range index, not a model id
+            else:
+                model = t if is_valid_model_id(t) else ""
         if not model:
             return {
                 "command": "setup",
                 "ok": False,
                 "state": "model",
-                "content": "That model is not in the list.\n\n" + _model_prompt(provider),
+                "content": (
+                    "That does not look like a valid model id.\n"
+                    "Use letters, digits, and . _ : / @ + - "
+                    "(up to 128 characters).\n\n"
+                    + _model_prompt(provider)
+                ),
             }
         sess["model"] = model
         sess["state"] = "confirm"

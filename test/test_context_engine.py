@@ -3,7 +3,7 @@ Standalone logic test for the Context Engine (v1.3.0).
 
 Verifies: layered memory storage, priority-order prompt building, the context
 budget, hard compaction (/compact), automatic pruning, and restart-free
-persistence (data lives in primus.db).
+persistence (data lives in athena.db).
 """
 
 import asyncio
@@ -31,7 +31,7 @@ async def main():
 
     # ── Req 1 + 2: one shared memory, eight layers ──
     await eng.set_fact(ContextLayer.USER_FACTS, "name", "Ashut")
-    await eng.set_fact(ContextLayer.PROJECT_MEMORY, "repo", "Primus")
+    await eng.set_fact(ContextLayer.PROJECT_MEMORY, "repo", "ATHENA")
     await eng.set_fact(ContextLayer.LONG_TERM, "pref", "Prefers concise answers")
     await eng.set_fact(ContextLayer.SKILLS, "deploy", "Use render.yaml")
     await eng.set_fact(ContextLayer.COMPACT_MEMORY, "old", "previous summary")

@@ -53,10 +53,10 @@
     "enabled": false
   },
   "assistant": {
-    "name": "Primus",
+    "name": "ATHENA",
     "temperature": 0.7,
     "streaming": true,
-    "system_prompt": "You are Primus, a persistent open-source AI operating system..."
+    "system_prompt": "You are ATHENA, a persistent open-source AI operating system..."
   },
   "messaging": {
     "telegram": {

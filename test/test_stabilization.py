@@ -176,8 +176,8 @@ async def test_phase2_model_no_args():
         api._persist_state = orig_persist
 
 
-async def test_phase2_model_unknown_rejects():
-    """/model unknown-model rejects with available list, never silently fails."""
+async def test_phase2_model_custom_id_accepted():
+    """/model accepts a custom (uncatalogued) model id and marks it custom."""
     import backend.api as api
     from backend.api import initialize_memory, initialize_router, handle_message
 
@@ -192,10 +192,35 @@ async def test_phase2_model_unknown_rejects():
         result = await handle_message("/model totally-fake-model-999", "u", "c")
         content = result.get("content", "")
         assert result.get("command") == "model", result
+        assert result.get("ok") is True, result
+        assert result.get("model") == "totally-fake-model-999", result
+        assert result.get("custom") is True, result
+        assert "custom id" in content.lower(), content
+        print(f"OK  Phase 2: /model custom id accepted: {content[:80]!r}")
+    finally:
+        api._persist_state = orig_persist
+
+
+async def test_phase2_model_invalid_id_rejects():
+    """/model rejects a malformed id with guidance and suggestions."""
+    import backend.api as api
+    from backend.api import initialize_memory, initialize_router, handle_message
+
+    cfg = load_config()
+    initialize_memory(cfg)
+    initialize_router(cfg)
+
+    orig_persist = api._persist_state
+    api._persist_state = lambda: None
+
+    try:
+        result = await handle_message("/model bad$model", "u", "c")
+        content = result.get("content", "")
+        assert result.get("command") == "model", result
         assert result.get("ok") is False, result
-        assert "Unknown model" in content or "not available" in content.lower(), content
-        assert "Available models" in content or "available" in content.lower(), content
-        print(f"OK  Phase 2: /model unknown rejected with available list: {content[:120]!r}")
+        assert "invalid model id" in content.lower(), content
+        assert "suggested models" in content.lower(), content
+        print(f"OK  Phase 2: /model malformed id rejected: {content[:80]!r}")
     finally:
         api._persist_state = orig_persist
 
@@ -730,7 +755,8 @@ TESTS = [
     # Phase 2
     test_phase2_provider_no_args,
     test_phase2_model_no_args,
-    test_phase2_model_unknown_rejects,
+    test_phase2_model_custom_id_accepted,
+    test_phase2_model_invalid_id_rejects,
     test_phase2_auto_toggle,
     # Phase 3
     test_phase3_skills_layer_excluded,
@@ -760,7 +786,7 @@ TESTS = [
 
 async def main():
     print("=" * 60)
-    print("Primus v1.3.1 Stabilization Test Suite")
+    print("ATHENA v1.3.1 Stabilization Test Suite")
     print("=" * 60)
 
     await init_db()

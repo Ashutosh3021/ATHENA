@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Primus entry point.
+ATHENA entry point.
 
 Starts the FastAPI HTTP server. The server lifespan handler runs the full
 backend startup sequence (config → db → memory → tools → jobs → router →
@@ -15,6 +15,7 @@ import sys
 
 import uvicorn
 
+from backend.constants import env
 from backend.logger import get_errors_logger
 
 logger = get_errors_logger(__name__)
@@ -23,10 +24,10 @@ logger = get_errors_logger(__name__)
 def main() -> None:
     host = os.getenv("HOST", "0.0.0.0")
     port = int(os.getenv("PORT", "8000"))
-    reload = os.getenv("PRIMUS_RELOAD", "false").lower() == "true"
+    reload = (env("RELOAD", "false") or "false").lower() == "true"
     log_level = os.getenv("LOG_LEVEL", "info").lower()
 
-    logger.info(f"Starting Primus on {host}:{port}")
+    logger.info(f"Starting ATHENA on {host}:{port}")
 
     uvicorn.run(
         "backend.server:app",

@@ -172,7 +172,7 @@ identical behavior (verified by `test/test_commands.py`).
 - **Token bootstrap** — `MESSAGING_TELEGRAM_BOT_TOKEN` auto-enables Telegram;
   `scripts/bootstrap.py` validates via `getMe` and stores the token.
 - **Owner gate** — `/claim <code>` binds the owner; `/setup` is owner-only unless
-  `PRIMUS_ALLOW_ALL_SETUP=true`. Everyone can chat.
+  `ATHENA_ALLOW_ALL_SETUP=true`. Everyone can chat.
 - **Cleanup** — removed the static `pages/` tree; Telegram and REST are the only
   interfaces.
 

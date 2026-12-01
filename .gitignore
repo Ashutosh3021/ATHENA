@@ -10,3 +10,5 @@ __pycache__/
 .secrets.env
 *.env.tmp
 CHANGELOG.md
+# Runtime SQLite databases
+*.db

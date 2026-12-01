@@ -1,5 +1,5 @@
 """
-OpenRouter provider implementation for Primus.
+OpenRouter provider implementation for ATHENA.
 """
 
 from backend.providers.openai_base import OpenAICompatibleProvider

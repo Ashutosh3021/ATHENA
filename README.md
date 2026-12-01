@@ -1,14 +1,14 @@
-# Primus v1.3.1 — An Open-Source Operating System for AI
+# ATHENA v1.3.1 — An Open-Source Operating System for AI
 
 > Not another chatbot. An operating system for AI — provider-agnostic, memory-driven, and everywhere you are.
 
 ---
 
-## Why Primus?
+## Why ATHENA?
 
 AI has become fragmented. One assistant lives in ChatGPT, another in Claude, another in Gemini, another on your desktop. Every conversation starts from scratch. Every ecosystem locks you in. Your work is scattered across apps that don't talk to each other and don't remember you between sessions.
 
-Primus exists to unify those experiences into one persistent assistant that belongs to the user, not the provider.
+ATHENA exists to unify those experiences into one persistent assistant that belongs to the user, not the provider.
 
 ---
 
@@ -16,9 +16,9 @@ Primus exists to unify those experiences into one persistent assistant that belo
 
 Most AI assistants belong to a company. ChatGPT belongs to OpenAI. Claude belongs to Anthropic. Gemini belongs to Google.
 
-**Primus belongs to you.**
+**ATHENA belongs to you.**
 
-It's infrastructure, not intelligence. You bring the API keys, the provider, the messaging platforms, and the memory. Primus orchestrates all of it into one persistent assistant that lives across every surface you use — Telegram, Discord, WhatsApp, desktop, browser — remembering your projects, your preferences, and your goals without you re-explaining yourself every session.
+It's infrastructure, not intelligence. You bring the API keys, the provider, the messaging platforms, and the memory. ATHENA orchestrates all of it into one persistent assistant that lives across every surface you use — Telegram, Discord, WhatsApp, desktop, browser — remembering your projects, your preferences, and your goals without you re-explaining yourself every session.
 
 Think of it as Windows, but for AI: an operating system that applications (models) plug into, not a product that locks you into one model.
 
@@ -36,7 +36,7 @@ Think of it as Windows, but for AI: an operating system that applications (model
 
 ## Architecture at a Glance
 
-Primus is a backend engine plus thin interfaces:
+ATHENA is a backend engine plus thin interfaces:
 
 | Layer | Purpose |
 |---|---|
@@ -92,7 +92,7 @@ Platforms with "Config ready" are fully wired into the startup sequence. Adding 
 
 ### Layered Memory
 
-Primus stores conclusions, not raw data. Four layers with distinct lifetimes:
+ATHENA stores conclusions, not raw data. Four layers with distinct lifetimes:
 
 | Layer | Contents | Lifetime |
 |---|---|---|
@@ -312,7 +312,7 @@ All commands work identically from REST (`/api/chat`) and Telegram. Full syntax 
 | Command | Purpose |
 |---|---|
 | `/setup` | In-chat setup: personality → provider → API key → model |
-| `/claim <code>` | Claim ownership when `PRIMUS_SETUP_CODE` is set |
+| `/claim <code>` | Claim ownership when `ATHENA_SETUP_CODE` is set |
 | `/start` | Setup when unconfigured, otherwise help |
 | `/provider <name>` | Switch active provider |
 | `/model <name>` | Switch active model |
@@ -356,8 +356,8 @@ All commands work identically from REST (`/api/chat`) and Telegram. Full syntax 
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/Ashutosh3021/Primus
-cd Primus
+git clone https://github.com/Ashutosh3021/Primus athena
+cd athena
 
 # 2. Create and activate a virtual environment
 python -m venv .venv
@@ -372,7 +372,7 @@ pip install -r requirements.txt
 echo PROVIDER_OLLAMA_API_KEY=not-required > .env
 
 #    Option B — OS keyring (desktop)
-python -c "import keyring; keyring.set_password('primus', 'provider.ollama.api_key', 'not-required')"
+python -c "import keyring; keyring.set_password('athena', 'provider.ollama.api_key', 'not-required')"
 
 # 5. Bootstrap the Telegram bot token (one time)
 python scripts/bootstrap.py
@@ -402,7 +402,7 @@ Full instructions: [Docs/DEPLOY.md](./Docs/DEPLOY.md)
 ## Project Structure
 
 ```
-Primus/
+athena/
 ├── main.py                     # Entry point — starts uvicorn
 ├── config.json                 # Runtime configuration (no secrets)
 ├── requirements.txt            # Pinned dependencies

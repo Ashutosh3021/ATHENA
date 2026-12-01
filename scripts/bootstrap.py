@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-One-time token bootstrap for Primus.
+One-time token bootstrap for ATHENA.
 
 Validates a Telegram bot token with ``getMe``, stores it in the secrets file
 (``.secrets.env``), and enables the Telegram platform in ``config.json``.
@@ -62,7 +62,7 @@ def enable_telegram(owner_id: str | None) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Bootstrap the Primus Telegram bot token.")
+    parser = argparse.ArgumentParser(description="Bootstrap the ATHENA Telegram bot token.")
     parser.add_argument("--token", help="Bot token (prompted securely if omitted)")
     parser.add_argument("--owner-id", help="Telegram user ID to pre-bind as owner")
     parser.add_argument(

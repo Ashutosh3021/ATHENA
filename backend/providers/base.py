@@ -1,5 +1,5 @@
 """
-Base provider interface and classes for Primus AI Core.
+Base provider interface and classes for ATHENA AI Core.
 """
 
 from abc import ABC, abstractmethod

@@ -1,6 +1,6 @@
 
 """
-Health checks and monitoring for Primus backend.
+Health checks and monitoring for ATHENA backend.
 """
 from dataclasses import dataclass, field
 from enum import Enum

@@ -1,6 +1,6 @@
 
 """
-Metrics collection and tracking for Primus backend.
+Metrics collection and tracking for ATHENA backend.
 """
 import time
 from dataclasses import dataclass, field

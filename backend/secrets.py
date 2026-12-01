@@ -1,5 +1,5 @@
 """
-Secrets management for Primus backend.
+Secrets management for ATHENA backend.
 
 Storage strategy
 ----------------

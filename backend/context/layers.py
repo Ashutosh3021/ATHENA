@@ -1,7 +1,7 @@
 """
-Context layers for the Primus Context Engine.
+Context layers for the ATHENA Context Engine.
 
-The Context Engine is the core asset of Primus.  It maintains ONE shared
+The Context Engine is the core asset of ATHENA.  It maintains ONE shared
 memory (never provider-specific) organised into eight explicit layers.  Each
 layer has a fixed priority used by the Prompt Builder when assembling a prompt
 (highest priority first).

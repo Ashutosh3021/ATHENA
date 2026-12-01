@@ -1,5 +1,5 @@
 """
-Base tool class and registry for Primus.
+Base tool class and registry for ATHENA.
 """
 
 from abc import ABC, abstractmethod

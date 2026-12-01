@@ -1,8 +1,9 @@
 """
-Database module for Primus.
+Database module for ATHENA.
 """
 
 import json
+import shutil
 import aiosqlite
 import uuid
 from pathlib import Path
@@ -24,11 +25,26 @@ from backend.logger import get_errors_logger
 
 logger = get_errors_logger(__name__)
 
-DB_PATH = BASE_DIR / "primus.db"
+DB_PATH = BASE_DIR / "athena.db"
+LEGACY_DB_PATH = BASE_DIR / "primus.db"
+
+
+def _migrate_legacy_db() -> None:
+    """Copy a pre-rename ``primus.db`` to ``athena.db`` on first run."""
+    if DB_PATH.exists() or not LEGACY_DB_PATH.exists():
+        return
+    try:
+        shutil.copy2(LEGACY_DB_PATH, DB_PATH)
+        logger.info(
+            f"Migrated legacy database {LEGACY_DB_PATH.name} -> {DB_PATH.name}"
+        )
+    except OSError as exc:
+        logger.warning(f"Could not migrate legacy database: {exc}")
 
 
 async def init_db():
     """Initialize the database and create tables if they don't exist."""
+    _migrate_legacy_db()
     logger.info(f"Initializing database at {DB_PATH}")
     async with aiosqlite.connect(DB_PATH) as conn:
         # Enable WAL mode for better concurrent access on Windows

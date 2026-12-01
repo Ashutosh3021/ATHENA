@@ -1,5 +1,5 @@
 """
-backend/trigger.py — Self-healing keepalive for Primus on Render free tier.
+backend/trigger.py — Self-healing keepalive for ATHENA on Render free tier.
 
 IMPORTANT: The in-process asyncio keepalive loop CANNOT prevent Render free-tier
 suspension.  Render free tier suspends the ENTIRE process after ~15 minutes of
@@ -23,7 +23,7 @@ External keepalive options (free):
   - Any external cron that GETs https://your-service.onrender.com/heartbeat
 
 Configuration (in Render dashboard or render.yaml envVars):
-  - KEEPALIVE_URL: full URL to ping (e.g. https://primus-backend.onrender.com/heartbeat)
+  - KEEPALIVE_URL: full URL to ping (e.g. https://<your-service>.onrender.com/heartbeat)
   - KEEPALIVE_INTERVAL_SECONDS: how often the in-process loop ticks (default 60)
 """
 

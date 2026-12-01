@@ -1,5 +1,5 @@
 """
-OpenAI provider implementation for Primus.
+OpenAI provider implementation for ATHENA.
 """
 
 from backend.providers.openai_base import OpenAICompatibleProvider

@@ -1,5 +1,5 @@
 """
-Messaging module for Primus.
+Messaging module for ATHENA.
 """
 
 from backend.messaging.base import (

@@ -11,7 +11,12 @@ from backend.providers.base import (
     BaseProvider, ChatCompletion, ChatCompletionChunk, Message, ProviderCapabilities
 )
 from backend.logger import get_ai_requests_logger, get_errors_logger
-from backend.exceptions import ProviderError
+from backend.exceptions import (
+    ProviderAuthError,
+    ProviderError,
+    ProviderQuotaError,
+    ProviderRateLimitError,
+)
 
 logger = get_ai_requests_logger(__name__)
 error_logger = get_errors_logger(__name__)
@@ -29,6 +34,55 @@ def _is_token_limit_error(status_code: int, body: str) -> bool:
         return False
     body_lower = body.lower()
     return "token" in body_lower or "credit" in body_lower or "quota" in body_lower
+
+
+def _body_excerpt(body: str, limit: int = 300) -> str:
+    """One-line, length-capped excerpt of a provider response body."""
+    text = " ".join((body or "").split())
+    return text[:limit] + ("..." if len(text) > limit else "")
+
+
+def _raise_for_provider_status(response, provider: str) -> None:
+    """Map an HTTP error response to a typed, user-safe ProviderError."""
+    status = response.status_code
+    body = getattr(response, "text", "") or ""
+    excerpt = _body_excerpt(body)
+
+    if status in (401, 403):
+        raise ProviderAuthError(
+            f"Authentication failed ({status}) for {provider}. "
+            "The API key is invalid, expired, or lacks permission.",
+            provider=provider,
+            status_code=status,
+        )
+    if status == 402:
+        raise ProviderQuotaError(
+            f"Quota exhausted ({status}) for {provider}. "
+            "The account is out of credits or the request exceeds the token budget.",
+            provider=provider,
+            status_code=status,
+        )
+    if status == 429:
+        raise ProviderRateLimitError(
+            f"Rate limit or quota reached ({status}) for {provider}. "
+            "Wait a moment, switch provider, or enable auto mode.",
+            provider=provider,
+            status_code=status,
+        )
+    if status == 404:
+        raise ProviderError(
+            f"Model or endpoint not found (404) for {provider}. "
+            f"Check the model id with /model. Response: {excerpt or 'no details'}",
+        )
+    if 500 <= status < 600:
+        raise ProviderError(
+            f"Provider outage ({status}) for {provider}. "
+            "Try again shortly or switch provider.",
+        )
+    raise ProviderError(
+        f"Provider request failed ({status}) for {provider}: "
+        f"{excerpt or 'no details'}",
+    )
 
 
 class OpenAICompatibleProvider(BaseProvider):
@@ -130,8 +184,26 @@ class OpenAICompatibleProvider(BaseProvider):
             return completion
 
         except httpx.HTTPStatusError as e:
-            error_logger.error(f"HTTP error in {self.__class__.__name__}", exc_info=True)
-            raise ProviderError(f"HTTP error: {e.response.status_code} - {e.response.text}") from e
+            status = e.response.status_code
+            body = getattr(e.response, "text", "") or ""
+            if _is_token_limit_error(status, body):
+                error_logger.error(
+                    f"[{self.__class__.__name__}] quota/token budget still "
+                    f"exhausted after retry ({status})"
+                )
+                raise ProviderQuotaError(
+                    f"Quota exhausted ({status}) for {self.__class__.__name__}. "
+                    "The account is out of credits or the request exceeds the "
+                    "token budget.",
+                    provider=self.__class__.__name__,
+                    status_code=status,
+                ) from e
+            error_logger.error(
+                f"HTTP error in {self.__class__.__name__} ({status})"
+            )
+            _raise_for_provider_status(e.response, self.__class__.__name__)
+        except ProviderError:
+            raise
         except Exception as e:
             error_logger.error(f"Error in {self.__class__.__name__}", exc_info=True)
             raise ProviderError(f"Provider error: {str(e)}") from e
@@ -190,8 +262,18 @@ class OpenAICompatibleProvider(BaseProvider):
                             continue
                             
         except httpx.HTTPStatusError as e:
-            error_logger.error(f"HTTP error in {self.__class__.__name__}", exc_info=True)
-            raise ProviderError(f"HTTP error: {e.response.status_code} - {e.response.text}") from e
+            try:
+                await e.response.aread()
+            except Exception:
+                pass
+            status = e.response.status_code
+            body = getattr(e.response, "text", "") or ""
+            error_logger.error(
+                f"HTTP error in {self.__class__.__name__} ({status})"
+            )
+            _raise_for_provider_status(e.response, self.__class__.__name__)
+        except ProviderError:
+            raise
         except Exception as e:
             error_logger.error(f"Error in {self.__class__.__name__}", exc_info=True)
             raise ProviderError(f"Provider error: {str(e)}") from e

@@ -1,5 +1,5 @@
 """
-Ollama provider implementation for Primus.
+Ollama provider implementation for ATHENA.
 """
 
 import httpx

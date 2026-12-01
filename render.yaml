@@ -14,7 +14,7 @@ services:
     # Health check used by Render to confirm the service is live
     healthCheckPath: /health
 
-    # Persistent disk so primus.db and secrets survive redeploys
+    # Persistent disk so athena.db and secrets survive redeploys
     disk:
       name: primus-data
       mountPath: /opt/render/project/src
@@ -24,7 +24,7 @@ services:
       # ── Required ──────────────────────────────────────────────────────────────
       # PORT is provided automatically by Render; do NOT set it here.
 
-      # Primus reads HOST/PORT from environment in main.py
+      # ATHENA reads HOST/PORT from environment in main.py
       - key: HOST
         value: "0.0.0.0"
 
@@ -66,5 +66,5 @@ services:
       - key: LOG_LEVEL
         value: "info"
 
-      - key: PRIMUS_RELOAD
+      - key: ATHENA_RELOAD
         value: "false"

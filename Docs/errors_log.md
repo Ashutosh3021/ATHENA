@@ -1,6 +1,6 @@
-# Primus Error Log & Production Issues Tracker
+# ATHENA Error Log & Production Issues Tracker
 
-Comprehensive audit of bugs, issues, potential fallbacks, and production risks identified across the Primus codebase. This document serves as a debugging tracker for production deployment.
+Comprehensive audit of bugs, issues, potential fallbacks, and production risks identified across the ATHENA codebase. This document serves as a debugging tracker for production deployment.
 
 ---
 
@@ -115,7 +115,7 @@ if dirname:  # Already fixed in current code!
 - Allow provider to report actual token usage for calibration
 
 ### 3.3 Job System - No Distributed Locking
-**Issue:** Multiple Primus instances could process the same job simultaneously.
+**Issue:** Multiple ATHENA instances could process the same job simultaneously.
 **Where:** `backend/jobs/__init__.py:148-158` (_worker_loop), `backend/db/__init__.py:321-352` (get_pending)
 **How to fix:**
 - Add `locked_by` and `locked_at` columns to jobs table
@@ -431,4 +431,4 @@ if dirname:  # Already fixed in current code!
 ---
 
 *Last updated: 2026-07-24*
-*Generated from comprehensive codebase audit of Primus v2*
+*Generated from comprehensive codebase audit of ATHENA v2*

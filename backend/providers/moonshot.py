@@ -1,5 +1,5 @@
 """
-Moonshot provider implementation for Primus.
+Moonshot provider implementation for ATHENA.
 """
 
 from backend.providers.openai_base import OpenAICompatibleProvider

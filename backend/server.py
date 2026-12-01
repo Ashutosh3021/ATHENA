@@ -1,5 +1,5 @@
 """
-HTTP server for Primus backend.
+HTTP server for ATHENA backend.
 
 Exposes FastAPI endpoints consumed by the Telegram bot and any REST client.
 All business logic lives in backend/api/__init__.py — this module is
@@ -135,7 +135,7 @@ async def lifespan(app: FastAPI):
 # ─────────────────────────────────────────────────────────────────────────────
 
 app = FastAPI(
-    title="Primus Backend",
+    title="ATHENA Backend",
     version=str(VERSION),
     docs_url="/api/docs",
     redoc_url="/api/redoc",
@@ -725,8 +725,8 @@ async def set_model_endpoint(payload: ModelSetRequest) -> Dict[str, Any]:
     """
     Change only the CURRENT provider's default model (persists after restart).
 
-    Strict validation: an unknown model is rejected (no fuzzy match / silent
-    switch) with an explicit list of available models.
+    Any syntactically valid model ID is accepted (custom IDs allowed); invalid
+    IDs are rejected with guidance and the suggested model list.
     """
     from backend.api import set_model
     res = set_model(payload.model)
@@ -786,7 +786,7 @@ async def onboarding_step_endpoint(
 @app.post("/api/chat", tags=["chat"])
 async def chat_endpoint(payload: ChatRequest) -> Dict[str, Any]:
     """
-    Send a message through the single shared runtime (Primus Core).
+    Send a message through the single shared runtime (ATHENA Core).
 
     ALL message handling — provider/model/persona/compact/skill commands,
     skill invocation, and normal chat — is delegated to ``handle_message`` in
@@ -795,7 +795,7 @@ async def chat_endpoint(payload: ChatRequest) -> Dict[str, Any]:
 
     Commands supported by the runtime:
       /provider <name>     switch active provider (restores its model)
-      /model <model>       change current provider's model (strict validation)
+      /model <model>       change current provider's model (any valid id)
       /auto                toggle Auto Mode
       /persona <name>      switch global persona (default|developer|architect|
                             critic|devils-advocate|teacher|researcher|minimal|

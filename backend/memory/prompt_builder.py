@@ -10,7 +10,7 @@ from backend.db import MemoryEntry, ConversationMessage, MemoryLayer
 
 @dataclass
 class PromptContext:
-    system_prompt: str = "You are Primus, a helpful AI assistant."
+    system_prompt: str = "You are ATHENA, a helpful AI assistant."
     long_term_memories: List[MemoryEntry] = field(default_factory=list)
     short_term_memories: List[ConversationMessage] = field(default_factory=list)
     preferences: List[MemoryEntry] = field(default_factory=list)

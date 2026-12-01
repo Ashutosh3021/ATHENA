@@ -1,5 +1,5 @@
 """
-Automation Engine for Primus Desktop Agent.
+Automation Engine for ATHENA Desktop Agent.
 
 Provides higher-level, multi-step workflow automation built on top of the
 individual desktop tools (terminal, filesystem, git, python, docker, ollama).

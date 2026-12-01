@@ -1,5 +1,5 @@
 """
-Context Engine — the core asset of Primus.
+Context Engine — the core asset of ATHENA.
 
 One shared, provider-agnostic memory organised into eight layers.  Responsible
 for:

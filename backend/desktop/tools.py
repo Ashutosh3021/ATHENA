@@ -1,5 +1,5 @@
 """
-Desktop tools for Primus.
+Desktop tools for ATHENA.
 """
 import os
 import subprocess

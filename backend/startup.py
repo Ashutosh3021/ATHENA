@@ -1,5 +1,5 @@
 """
-Application startup sequence for Primus backend.
+Application startup sequence for ATHENA backend.
 
 Core modules (database, memory, tools, jobs, desktop) must succeed or the
 process exits with an error — they have no optional secrets.
@@ -58,7 +58,7 @@ async def startup_async() -> Config:
     """
     global _running
 
-    logger.info("Starting Primus backend…")
+    logger.info("Starting ATHENA backend…")
 
     diag = get_diagnostics_manager()
     diag.start_diagnostics()
@@ -97,7 +97,7 @@ async def startup_async() -> Config:
     if not SECRETS_PATH.exists():
         logger.warning(".secrets.env not found — secrets set via /setup will not survive restart")
     if not DB_PATH.exists():
-        logger.warning("primus.db not found — memory and skills will be empty")
+        logger.warning("athena.db not found — memory and skills will be empty")
 
     # ── Memory ────────────────────────────────────────────────────────────────
     logger.info("Initialising memory system…")
@@ -139,7 +139,7 @@ async def startup_async() -> Config:
         diag.mark_desktop_initialized()
 
     _running = True
-    logger.info("Primus backend startup complete.")
+    logger.info("ATHENA backend startup complete.")
     return config
 
 
@@ -161,12 +161,12 @@ def startup() -> Config:
 async def shutdown_async() -> None:
     """Async shutdown sequence."""
     global _running
-    logger.info("Shutting down Primus backend…")
+    logger.info("Shutting down ATHENA backend…")
     _running = False
     await stop_desktop()
     await stop_messaging()
     await stop_jobs()
-    logger.info("Primus backend shutdown complete.")
+    logger.info("ATHENA backend shutdown complete.")
 
 
 def shutdown() -> None:

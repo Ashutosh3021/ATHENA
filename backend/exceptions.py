@@ -1,15 +1,15 @@
 """
-Custom exceptions for Primus backend.
+Custom exceptions for ATHENA backend.
 """
 
 
-class PrimusException(Exception):
-    """Base exception for all Primus errors."""
+class AthenaException(Exception):
+    """Base exception for all ATHENA errors."""
 
     pass
 
 
-class ConfigError(PrimusException):
+class ConfigError(AthenaException):
     """Raised when there's an error with configuration."""
 
     pass
@@ -33,7 +33,7 @@ class ConfigVersionError(ConfigError):
     pass
 
 
-class SecretError(PrimusException):
+class SecretError(AthenaException):
     """Raised when there's an error with secrets."""
 
     pass
@@ -45,19 +45,40 @@ class SecretNotFoundError(SecretError):
     pass
 
 
-class ValidationError(PrimusException):
+class ValidationError(AthenaException):
     """Raised when validation fails."""
 
     pass
 
 
-class ProviderError(PrimusException):
+class ProviderError(AthenaException):
     """Raised when there's an error with a provider."""
 
     pass
 
 
-class MessagingError(PrimusException):
+class ProviderAPIError(ProviderError):
+    """A provider returned a structured API error (status code available)."""
+
+    def __init__(self, message: str, provider: str = "", status_code: int = 0):
+        super().__init__(message)
+        self.provider = provider
+        self.status_code = status_code
+
+
+class ProviderAuthError(ProviderAPIError):
+    """API key is missing, invalid, expired, or lacks permission."""
+
+
+class ProviderQuotaError(ProviderAPIError):
+    """Account is out of credits or the model's token budget is exhausted."""
+
+
+class ProviderRateLimitError(ProviderAPIError):
+    """Provider is rate-limiting requests; retry later or route around it."""
+
+
+class MessagingError(AthenaException):
     """Raised when there's an error with messaging."""
 
     pass

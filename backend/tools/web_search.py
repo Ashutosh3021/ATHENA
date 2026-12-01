@@ -1,5 +1,5 @@
 """
-Web search tool for Primus (using DuckDuckGo).
+Web search tool for ATHENA (using DuckDuckGo).
 """
 
 import httpx

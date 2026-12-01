@@ -28,27 +28,32 @@ ENV KEY     PROVIDER_OPENAI_API_KEY
 |---|---|---|
 | `HOST` | `0.0.0.0` | Bind address for uvicorn |
 | `LOG_LEVEL` | `info` | Uvicorn log level (`debug`, `info`, `warning`, `error`) |
-| `PRIMUS_RELOAD` | `false` | Set to `true` to enable hot-reload (development only) |
-| `PRIMUS_OWNER_ID` | unset | Telegram user ID treated as owner (can run `/setup`) |
-| `PRIMUS_SETUP_CODE` | unset | Require `/claim <code>` before ownership is granted |
-| `PRIMUS_ALLOW_ALL_SETUP` | `false` | Set to `true` to let every user run `/setup` |
+| `ATHENA_RELOAD` | `false` | Set to `true` to enable hot-reload (development only) |
+| `ATHENA_OWNER_ID` | unset | Telegram user ID treated as owner (can run `/setup`) |
+| `ATHENA_SETUP_CODE` | unset | Require `/claim <code>` before ownership is granted |
+| `ATHENA_ALLOW_ALL_SETUP` | `false` | Set to `true` to let every user run `/setup` |
+
+> Renamed from `PRIMUS_*` in this release. The old `PRIMUS_RELOAD`,
+> `PRIMUS_OWNER_ID`, `PRIMUS_SETUP_CODE`, and `PRIMUS_ALLOW_ALL_SETUP` names
+> are still read as a fallback, so existing deployments keep working. Migrate
+> to the `ATHENA_*` names when convenient.
 
 ---
 
 ## Ownership & Setup
 
-Primus is multi-user: anyone who can message the bot can chat. Changing the
+ATHENA is multi-user: anyone who can message the bot can chat. Changing the
 shared provider/model/personality is limited to the owner.
 
 Owner resolution order:
 
-1. `PRIMUS_OWNER_ID` (recommended on Render)
+1. `ATHENA_OWNER_ID` (recommended on Render)
 2. `config.json` → `{"owner": {"telegram_user_id": "..."}}`
 3. Trust-on-first-use: the first `/setup` becomes owner when neither an owner
-   nor `PRIMUS_SETUP_CODE` is set.
+   nor `ATHENA_SETUP_CODE` is set.
 
-With `PRIMUS_SETUP_CODE` set, a new user must send `/claim <code>` before
-`/setup` works. `PRIMUS_ALLOW_ALL_SETUP=true` removes the restriction entirely.
+With `ATHENA_SETUP_CODE` set, a new user must send `/claim <code>` before
+`/setup` works. `ATHENA_ALLOW_ALL_SETUP=true` removes the restriction entirely.
 
 ---
 

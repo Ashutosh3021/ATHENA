@@ -1,5 +1,5 @@
 """
-Google Gemini provider implementation for Primus.
+Google Gemini provider implementation for ATHENA.
 """
 
 import httpx

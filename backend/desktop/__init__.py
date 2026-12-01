@@ -1,5 +1,5 @@
 """
-Desktop agent module for Primus.
+Desktop agent module for ATHENA.
 """
 import os
 import platform

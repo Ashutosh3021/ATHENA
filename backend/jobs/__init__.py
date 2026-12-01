@@ -1,5 +1,5 @@
 """
-Jobs module for Primus.
+Jobs module for ATHENA.
 """
 
 from abc import ABC, abstractmethod
@@ -10,7 +10,7 @@ import aiosqlite
 
 from backend.db import Job, JobStatus, JobStore, DB_PATH
 from backend.logger import get_errors_logger
-from backend.exceptions import PrimusException
+from backend.exceptions import AthenaException
 
 logger = get_errors_logger(__name__)
 
@@ -105,7 +105,7 @@ class JobManager:
         try:
             job_cls = get_job_class(job.name)
             if not job_cls:
-                raise PrimusException(f"Job not registered: {job.name}")
+                raise AthenaException(f"Job not registered: {job.name}")
             job_inst = job_cls(job.params)
             result = await job_inst.run(job.checkpoint)
             job.status = JobStatus.COMPLETED

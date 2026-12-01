@@ -33,7 +33,7 @@ from backend.context.budget import estimate_tokens
 from backend.context.layers import LAYER_PRIORITY, LAYER_META, ContextLayer
 
 DEFAULT_PERSONA = (
-    "You are Primus, a persistent open-source AI operating system. "
+    "You are ATHENA, a persistent open-source AI operating system. "
     "You have access to layered memory about the user and previous work. "
     "Use the provided context to stay consistent and helpful."
 )

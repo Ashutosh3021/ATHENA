@@ -1,6 +1,6 @@
 # Command Reference
 
-Primus accepts slash-commands from **every** interface — REST (`POST /api/chat`)
+ATHENA accepts slash-commands from **every** interface — REST (`POST /api/chat`)
 and Telegram (bot). All commands route through the single runtime
 `backend.api.handle_message`, so behavior is identical everywhere.
 
@@ -24,10 +24,10 @@ confirm          -> reply "yes" to apply
 ```
 
 Use `/cancel` at any point to abort. `/start` runs the same flow only when
-Primus is not yet configured; once configured it returns a short help message.
+ATHENA is not yet configured; once configured it returns a short help message.
 
 Everyone who can message the bot can chat. Only the **owner** can run `/setup`
-(shared provider/model/personality), unless `PRIMUS_ALLOW_ALL_SETUP=true`.
+(shared provider/model/personality), unless `ATHENA_ALLOW_ALL_SETUP=true`.
 
 > The Telegram bot token itself cannot be set from inside Telegram. Bootstrap it
 > with either:
@@ -35,7 +35,7 @@ Everyone who can message the bot can chat. Only the **owner** can run `/setup`
 > - `python scripts/bootstrap.py` (validates via `getMe`, writes `.secrets.env`).
 
 ### `/claim <code>`
-Claim ownership of Primus when `PRIMUS_SETUP_CODE` is configured. The first
+Claim ownership of ATHENA when `ATHENA_SETUP_CODE` is configured. The first
 successful claim becomes the owner and can run `/setup`. With no owner and no
 setup code, the first `/setup` claims ownership automatically (trust-on-first-use).
 
@@ -59,14 +59,16 @@ Switch the active provider. Persisted atomically to `config.json`.
 ```
 
 ### `/model <name>`
-Switch the active model for the current provider.
+Switch the active model for the current provider. The catalog is a suggestion
+list — any valid model ID is accepted, including new or provider-specific IDs
+(e.g. `openai/gpt-5`). Invalid IDs are rejected with the suggested list.
 
 ```
 /model gpt-4o
 ```
 
 ### `/auto`
-Toggle the Auto Router. When enabled, Primus picks the best provider per request
+Toggle the Auto Router. When enabled, ATHENA picks the best provider per request
 by cost, capability, and recent health instead of using the manually selected
 one.
 

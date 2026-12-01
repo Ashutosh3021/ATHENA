@@ -1,12 +1,27 @@
 """
-Constants for Primus backend.
+Constants for ATHENA backend.
 """
 
 import os
 from pathlib import Path
+from typing import Optional
 
 # Version
 VERSION: int = 2
+
+
+def env(name: str, default: Optional[str] = None) -> Optional[str]:
+    """
+    Read an ``ATHENA_<name>`` environment variable.
+
+    Falls back to the legacy ``PRIMUS_<name>`` name so deployments created
+    before the ATHENA rename keep working without changes.
+    """
+    for key in (f"ATHENA_{name}", f"PRIMUS_{name}"):
+        value = os.getenv(key)
+        if value is not None and value != "":
+            return value
+    return default
 
 # Paths
 # DATA_DIR can be overridden via environment variable so deployments on

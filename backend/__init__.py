@@ -1,1 +1,1 @@
-"""Primus backend package."""
+"""ATHENA backend package."""

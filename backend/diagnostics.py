@@ -1,6 +1,6 @@
 
 """
-Startup diagnostics and system information for Primus backend.
+Startup diagnostics and system information for ATHENA backend.
 """
 import sys
 import platform

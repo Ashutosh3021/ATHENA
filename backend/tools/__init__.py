@@ -1,5 +1,5 @@
 """
-Tools module for Primus.
+Tools module for ATHENA.
 """
 
 # Import tools here to register them
