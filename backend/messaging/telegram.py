@@ -15,14 +15,21 @@ Render logs show exactly where execution stops after a single incoming message:
 """
 
 from typing import Optional
+import re
+from pathlib import Path
+
 import httpx
 import asyncio
 
+from backend.constants import UPLOAD_DIR
+from backend.ingest import DOC_EXTENSIONS
 from backend.messaging.base import BaseMessaging, IncomingMessage, OutgoingMessage
 from backend.messaging import setup_cleanup
 from backend.logger import get_errors_logger
 
 logger = get_errors_logger(__name__)
+
+MAX_DOCUMENT_BYTES = 20 * 1024 * 1024  # Telegram Bot API download cap
 
 
 class TelegramMessaging(BaseMessaging):
@@ -105,6 +112,57 @@ class TelegramMessaging(BaseMessaging):
             logger.exception("[TG_ERROR] getUpdates unexpected error")
             raise
 
+    async def _download_document(self, message: dict) -> Path:
+        """Download a Telegram document into the shared uploads directory."""
+        doc = message.get("document") or {}
+        file_id = doc.get("file_id")
+        if not file_id:
+            raise ValueError("document has no file_id")
+        size = int(doc.get("file_size") or 0)
+        if size and size > MAX_DOCUMENT_BYTES:
+            raise ValueError(
+                f"file is too large ({size // (1024 * 1024)} MB); "
+                "Telegram caps bot downloads at 20 MB"
+            )
+
+        async with httpx.AsyncClient(timeout=60) as client:
+            meta = await client.get(
+                f"{self.base_url}/getFile", params={"file_id": file_id}
+            )
+            meta.raise_for_status()
+            payload = meta.json()
+            if not payload.get("ok"):
+                raise ValueError(payload.get("description", "getFile failed"))
+            remote_path = payload["result"]["file_path"]
+            download = await client.get(
+                f"https://api.telegram.org/file/bot{self.bot_token}/{remote_path}"
+            )
+            download.raise_for_status()
+            raw = download.content
+
+        file_name = Path(
+            doc.get("file_name") or f"telegram_{message.get('message_id', 'file')}"
+        ).name
+        safe = re.sub(r"[^A-Za-z0-9._-]+", "_", file_name)[:120] or "attachment"
+        UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+        dest = UPLOAD_DIR / f"{message.get('message_id', 'msg')}_{safe}"
+        dest.write_bytes(raw)
+        logger.info(
+            f"[TG_FILE] downloaded document | name={safe} | "
+            f"bytes={len(raw)} | dest={dest}"
+        )
+        return dest
+
+    async def _send_plain(self, user_id: str, chat_id: str, content: str) -> None:
+        """Send an immediate, non-AI reply (used for attachment errors)."""
+        await self.send_message(
+            OutgoingMessage(
+                user_id=user_id,
+                conversation_id=chat_id,
+                content=content,
+            )
+        )
+
     async def _process_update(self, update: dict):
         """Process a single update object end-to-end."""
         update_id = update.get("update_id", "?")
@@ -123,22 +181,24 @@ class TelegramMessaging(BaseMessaging):
         message = update["message"]
         chat_id = str(message["chat"]["id"])
         user_id = str(message["from"]["id"])
-        text = message.get("text", "")
+        text = (message.get("text") or message.get("caption") or "").strip()
+        document = message.get("document") or {}
+        has_photo = bool(message.get("photo"))
 
         logger.info(
             f"[TG_PARSE] update_id={update_id} | "
             f"chat_id={chat_id} | "
             f"user_id={user_id} | "
             f"text_len={len(text)} | "
+            f"document={bool(document)} | photo={has_photo} | "
             f"text_preview={text[:80]!r}"
         )
 
-        if not text:
+        if not text and not document and not has_photo:
             logger.info(
-                f"[TG_PARSE] update_id={update_id} — message has no text "
-                "(may be a photo, sticker, or service message) — skipping"
+                f"[TG_PARSE] update_id={update_id} — message has no text or "
+                "attachment (sticker/service message) — skipping"
             )
-            # Still advance the offset so this update is not re-fetched.
             self._last_update_id = update_id
             return
 
@@ -147,9 +207,6 @@ class TelegramMessaging(BaseMessaging):
                 f"[TG_PARSE] update_id={update_id} — "
                 f"user_id={user_id} is NOT in allowed_users list — blocked"
             )
-            # Advance offset even for blocked users so this update is not
-            # re-fetched on the next getUpdates call. Without this, a single
-            # message from an unknown user stalls the polling loop forever.
             self._last_update_id = update_id
             return
 
@@ -158,6 +215,48 @@ class TelegramMessaging(BaseMessaging):
             f"[TG_PARSE] update_id={update_id} — "
             f"user allowed, advancing last_update_id to {update_id}"
         )
+
+        attachments = []
+        if document:
+            file_name = document.get("file_name") or ""
+            ext = Path(file_name).suffix.lower()
+            if ext and ext not in DOC_EXTENSIONS:
+                await self._send_plain(
+                    user_id, chat_id,
+                    f"I can't read '{ext or 'that'}' files yet. Supported: "
+                    + ", ".join(sorted(DOC_EXTENSIONS))
+                    + ".",
+                )
+                return
+            try:
+                dest = await self._download_document(message)
+            except Exception as exc:  # noqa: BLE001
+                logger.exception(f"[TG_ERROR] document download failed: {exc}")
+                await self._send_plain(
+                    user_id, chat_id,
+                    f"Couldn't download that attachment: {exc}",
+                )
+                return
+            attachments.append(str(dest))
+            if text.startswith("/read"):
+                text = f"/read {dest}"
+            elif text.startswith("/shapeshift"):
+                target = ""
+                if "--as" in text:
+                    target = text.split("--as", 1)[1].strip()
+                text = f"/shapeshift {dest}" + (
+                    f" --as {target}" if target else ""
+                )
+            elif not text:
+                text = "Read the attached document and summarise it."
+
+        if has_photo and not text and not attachments:
+            await self._send_plain(
+                user_id, chat_id,
+                "I can't view images yet. Send the content as a text document "
+                "(.txt, .md, .json, .jsonl, .csv) and I'll read it.",
+            )
+            return
 
         incoming = IncomingMessage(
             user_id=user_id,
@@ -168,6 +267,7 @@ class TelegramMessaging(BaseMessaging):
                 "chat": message["chat"],
                 "message_id": message.get("message_id"),
             },
+            attachments=attachments,
         )
 
         if self.message_handler is None:

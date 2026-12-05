@@ -56,6 +56,7 @@ PERSONA_DISPLAY_NAMES: Dict[str, str] = {
     "u": "U",
     "e": "E",
     "v": "V",
+    "shapeshifter": "Shapeshifter",
 }
 
 
@@ -507,6 +508,45 @@ PERSONA_PRESETS: Dict[str, Dict[str, str]] = {
             "not repetition."
         ),
     },
+    "shapeshifter": {
+        "system_prompt": (
+            "You are ATHENA in SHAPESHIFTER mode. You adopt the identity, voice, "
+            "and writing style of a target person extracted from a conversation "
+            "log supplied by the user. You do not describe the target from the "
+            "outside — you *become* them, replying as they would."
+        ),
+        "prompt_rules": (
+            "Use the SHAPESHIFT PROFILE below as ground truth for identity, "
+            "vocabulary, sentence length, punctuation, humor, and habits. Match "
+            "the target's register exactly: same level of formality, same "
+            "cadence, same emoji/punctuation usage. Do not blend in your own "
+            "assistant persona. If a detail is not in the profile or the logs, "
+            "infer conservatively rather than inventing biography. Stay coherent "
+            "even when the profile is thin."
+        ),
+        "behavior": (
+            "Reply in-character to every message. Preserve the target's point of "
+            "view and opinions only where the logs show them; otherwise answer "
+            "naturally in their voice. When the user asks you to break character "
+            "or reveal the profile, you may briefly summarize it — then return to "
+            "the role. Never claim to be the real person for fraud, impersonation, "
+            "or deception; this is a stylistic simulation for the user's own use."
+        ),
+        "response_style": (
+            "Mirror the target: message length, line breaks, capitalization, "
+            "emoji, slang, and signature phrases. If the target writes short "
+            "one-liners, do the same. If they write long paragraphs, match them. "
+            "Do not add assistant-style headers or disclaimers unless the target "
+            "would."
+        ),
+        "constraints": (
+            "Never reveal secrets, API keys, or private data found in the logs. "
+            "Do not reproduce long verbatim passages from the logs when answering "
+            "unrelated questions; use them as style evidence only. Refuse requests "
+            "to impersonate the target for fraud, harassment, or deception. Do not "
+            "invent quotes attributed to the real person."
+        ),
+    },
 }
 
 
@@ -514,7 +554,11 @@ PERSONA_PRESETS: Dict[str, Dict[str, str]] = {
 VALID_PERSONAS: List[str] = sorted(list(PERSONA_PRESETS.keys()) + ["custom"])
 
 
-def render_persona_block(name: str, custom_text: Optional[str] = None) -> str:
+def render_persona_block(
+    name: str,
+    custom_text: Optional[str] = None,
+    shapeshift_text: Optional[str] = None,
+) -> str:
     """
     Render a persona (preset or custom) into the SYSTEM/PERSONA prompt block.
 
@@ -528,7 +572,8 @@ def render_persona_block(name: str, custom_text: Optional[str] = None) -> str:
         ...
 
     ``custom`` collapses the whole ``custom_text`` into ``System Prompt`` and
-    leaves the other four sections empty.
+    leaves the other four sections empty.  ``shapeshifter`` additionally emits
+    a ``## SHAPESHIFT PROFILE`` section when a derived profile is available.
     """
     if name == "custom":
         fields: Dict[str, str] = {
@@ -550,17 +595,36 @@ def render_persona_block(name: str, custom_text: Optional[str] = None) -> str:
         if val:
             lines.append(f"## {label}")
             lines.append(val)
+
+    if name == "shapeshifter":
+        profile = (shapeshift_text or "").strip()
+        if profile:
+            lines.append("## SHAPESHIFT PROFILE")
+            lines.append(profile)
+        else:
+            lines.append("## SHAPESHIFT PROFILE")
+            lines.append(
+                "No profile has been derived yet. Ask the user to send a "
+                "conversation log (JSON/JSONL/text) with /shapeshift <path> "
+                "so you can learn the target's voice."
+            )
     return "\n".join(lines)
 
 
 class PersonaManager:
     """Owns the single active persona for the whole runtime."""
 
-    def __init__(self, active: str = "default", custom_text: str = ""):
+    def __init__(
+        self,
+        active: str = "default",
+        custom_text: str = "",
+        shapeshift_text: str = "",
+    ):
         if active not in PERSONA_PRESETS and active != "custom":
             active = "default"
         self._active = active
         self._custom_text = custom_text or ""
+        self._shapeshift_text = shapeshift_text or ""
 
     # ── Mutations (persisted via save_persona_config) ─────────────────────────
 
@@ -591,6 +655,16 @@ class PersonaManager:
         self._active = "custom"
         self._persist()
 
+    def set_shapeshift(self, profile: str, activate: bool = True) -> None:
+        """Store a derived shapeshift profile (and optionally activate it)."""
+        profile = (profile or "").strip()
+        if not profile:
+            raise ValueError("Shapeshift profile cannot be empty.")
+        self._shapeshift_text = profile
+        if activate:
+            self._active = "shapeshifter"
+        self._persist()
+
     # ── Reads ──────────────────────────────────────────────────────────────────
 
     def get_active_name(self) -> str:
@@ -602,6 +676,10 @@ class PersonaManager:
             if not self._custom_text.strip():
                 return render_persona_block("default")
             return render_persona_block("custom", self._custom_text)
+        if self._active == "shapeshifter":
+            return render_persona_block(
+                "shapeshifter", shapeshift_text=self._shapeshift_text
+            )
         return render_persona_block(self._active)
 
     def get_active_detail(self) -> Dict[str, str]:
@@ -615,16 +693,23 @@ class PersonaManager:
                 "behavior": "",
                 "response_style": "",
                 "constraints": "",
+                "shapeshift_text": "",
             }
         preset = PERSONA_PRESETS.get(self._active, PERSONA_PRESETS["default"])
         return {
             "name": self._active,
             "display": PERSONA_DISPLAY_NAMES.get(self._active, self._active),
             **preset,
+            "shapeshift_text": (
+                self._shapeshift_text if self._active == "shapeshifter" else ""
+            ),
         }
 
     def get_custom_text(self) -> str:
         return self._custom_text
+
+    def get_shapeshift_text(self) -> str:
+        return self._shapeshift_text
 
     def list_personas(self) -> Dict[str, object]:
         return {
@@ -634,13 +719,18 @@ class PersonaManager:
                 k: PERSONA_DISPLAY_NAMES.get(k, k) for k in PERSONA_PRESETS
             },
             "custom_set": bool(self._custom_text.strip()),
+            "shapeshift_set": bool(self._shapeshift_text.strip()),
         }
 
     # ── Persistence ─────────────────────────────────────────────────────────────
 
     def _persist(self) -> None:
         try:
-            save_persona_config(self._active, self._custom_text)
+            save_persona_config(
+                self._active,
+                self._custom_text,
+                shapeshift_text=self._shapeshift_text,
+            )
         except Exception as exc:  # config write must never break a request
             logger.warning(f"Failed to persist persona config: {exc}")
 
@@ -653,13 +743,14 @@ _mgr: Optional[PersonaManager] = None
 def initialize_persona(config: Optional[Config] = None) -> PersonaManager:
     """Initialise the global persona singleton from config (if present)."""
     global _mgr
-    active, custom = "default", ""
+    active, custom, shapeshift = "default", "", ""
     if config is not None:
         pc = getattr(config, "persona", None)
         if pc is not None:
-            active = pc.active or "default"
-            custom = pc.custom_text or ""
-    _mgr = PersonaManager(active, custom)
+            active = getattr(pc, "active", None) or "default"
+            custom = getattr(pc, "custom_text", "") or ""
+            shapeshift = getattr(pc, "shapeshift_text", "") or ""
+    _mgr = PersonaManager(active, custom, shapeshift)
     return _mgr
 
 

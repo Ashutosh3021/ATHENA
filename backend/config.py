@@ -5,7 +5,7 @@ Configuration loading and validation for ATHENA backend.
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 from backend.constants import CONFIG_PATH, VERSION
 from backend.exceptions import (
@@ -93,6 +93,7 @@ class PersonaConfig:
 
     active: str = "default"
     custom_text: str = ""
+    shapeshift_text: str = ""
 
 
 @dataclass
@@ -203,10 +204,10 @@ def load_config(config_path: Path = CONFIG_PATH) -> Config:
     )
 
     tools = ToolsConfig(
-        web_search=data["tools"].get("web_search", False),
-        browser=data["tools"].get("browser", False),
+        web_search=data["tools"].get("web_search", True),
+        browser=data["tools"].get("browser", True),
         terminal=data["tools"].get("terminal", False),
-        documents=data["tools"].get("documents", False),
+        documents=data["tools"].get("documents", True),
     )
 
     desktop = DesktopConfig(
@@ -224,6 +225,7 @@ def load_config(config_path: Path = CONFIG_PATH) -> Config:
     persona = PersonaConfig(
         active=str(persona_raw.get("active", "default")) or "default",
         custom_text=str(persona_raw.get("custom_text", "") or ""),
+        shapeshift_text=str(persona_raw.get("shapeshift_text", "") or ""),
     )
 
     assistant_raw = data.get("assistant", {}) or {}
@@ -322,6 +324,7 @@ def save_persona_config(
     active: str,
     custom_text: str,
     config_path: Path = CONFIG_PATH,
+    shapeshift_text: Optional[str] = None,
 ) -> None:
     """
     Persist the global persona selection to config.json (atomic).
@@ -329,6 +332,10 @@ def save_persona_config(
     Only the `persona` section is (re)written; every other section is
     preserved so this call can be repeated without clobbering the rest of
     the config (which must survive restarts).
+
+    ``shapeshift_text`` is only written when provided (``None`` keeps the
+    existing value), so callers that only flip the persona don't erase a
+    previously derived shapeshift profile.
     """
     data: Dict[str, Any] = {}
     if config_path.exists():
@@ -337,10 +344,17 @@ def save_persona_config(
         except Exception:
             data = {}
 
-    data["persona"] = {
+    existing = data.get("persona", {}) or {}
+    persona = {
         "active": str(active or "default"),
         "custom_text": str(custom_text or ""),
+        "shapeshift_text": (
+            str(shapeshift_text)
+            if shapeshift_text is not None
+            else str(existing.get("shapeshift_text", "") or "")
+        ),
     }
+    data["persona"] = persona
     data["version"] = max(int(data.get("version", VERSION) or VERSION), 2)
 
     tmp_path = config_path.with_suffix(".json.tmp")

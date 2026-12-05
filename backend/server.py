@@ -167,6 +167,7 @@ class ChatRequest(BaseModel):
     max_tokens: Optional[int] = None
     user_id: str = "default"
     conversation_id: str = "default"
+    attachments: Optional[List[str]] = None
 
 
 class ConfigSubmitRequest(BaseModel):
@@ -216,6 +217,13 @@ class ContextMemorySetRequest(BaseModel):
 class PersonaSetRequest(BaseModel):
     active: Optional[str] = None
     custom_text: Optional[str] = None
+
+
+class ShapeshiftRequest(BaseModel):
+    logs: Optional[str] = None
+    path: Optional[str] = None
+    target: str = ""
+    activate: bool = True
 
 
 class SkillSetRequest(BaseModel):
@@ -837,7 +845,8 @@ async def chat_endpoint(payload: ChatRequest) -> Dict[str, Any]:
 
     try:
         result = await handle_message(
-            user_content, payload.user_id, payload.conversation_id or "default"
+            user_content, payload.user_id, payload.conversation_id or "default",
+            attachments=payload.attachments,
         )
     except Exception as exc:
         logger.error(f"Chat error: {exc}", exc_info=True)
@@ -990,8 +999,10 @@ async def list_personas_endpoint() -> Dict[str, Any]:
         "presets": info["presets"],
         "preset_displays": info.get("preset_displays", {}),
         "custom_set": info["custom_set"],
+        "shapeshift_set": info.get("shapeshift_set", False),
         "active_detail": mgr.get_active_detail(),
         "custom_text": mgr.get_custom_text(),
+        "shapeshift_text": mgr.get_shapeshift_text(),
     }
 
 
@@ -1018,6 +1029,58 @@ async def set_persona_endpoint(payload: PersonaSetRequest) -> Dict[str, Any]:
             status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)
         )
     return {"ok": True, "active": mgr.get_active_name()}
+
+
+@app.post("/api/persona/shapeshift", tags=["persona"])
+async def shapeshift_endpoint(payload: ShapeshiftRequest) -> Dict[str, Any]:
+    """
+    Derive a Shapeshifter voice profile from a JSON/JSONL conversation log.
+
+    Body: {"logs": "<inline JSON>"} or {"path": "chats.json"},
+    optionally {"target": "Alice", "activate": true}.
+
+    The log is sent to the active provider for analysis; only the derived
+    profile is persisted. The raw log is never stored or returned in logs.
+    """
+    _require_startup()
+    from backend.api import _allowed_roots, shapeshift_from_logs
+    from backend.ingest import resolve_allowed_path
+
+    logs = (payload.logs or "").strip()
+    if not logs and payload.path:
+        resolved = resolve_allowed_path(payload.path, _allowed_roots())
+        if resolved is None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"path not permitted: {payload.path}",
+            )
+        if not resolved.is_file():
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"file not found: {payload.path}",
+            )
+        try:
+            logs = resolved.read_text(encoding="utf-8", errors="replace")
+        except OSError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"could not read {payload.path}: {exc}",
+            )
+    if not logs:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Provide 'logs' (inline JSON) or 'path' (JSON/JSONL file).",
+        )
+
+    result = await shapeshift_from_logs(
+        logs, target=payload.target, activate=payload.activate
+    )
+    if not result.get("ok"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=result.get("error", "shapeshift failed"),
+        )
+    return result
 
 
 @app.get("/api/skills", tags=["skills"])

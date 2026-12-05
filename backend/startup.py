@@ -11,6 +11,7 @@ even when no secrets have been stored yet (first-time user).
 """
 
 import asyncio
+import json
 import os
 import shutil
 from pathlib import Path
@@ -40,7 +41,7 @@ from backend.metrics import get_metrics_registry
 from backend.health import get_health_checker
 from backend.recovery import get_recovery_manager
 from backend.exceptions import ConfigNotFoundError
-from backend.constants import BASE_DIR, CONFIG_PATH, SECRETS_PATH, LOG_DIR
+from backend.constants import BASE_DIR, CONFIG_PATH, SECRETS_PATH, LOG_DIR, UPLOAD_DIR
 
 # Register optional job types at import time (safe — no I/O, just registry writes)
 try:
@@ -66,10 +67,12 @@ def _bootstrap_data_dir() -> None:
     try:
         BASE_DIR.mkdir(parents=True, exist_ok=True)
         LOG_DIR.mkdir(parents=True, exist_ok=True)
+        UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     except OSError as exc:
         logger.warning(f"Could not create data/log directories: {exc}")
 
     if CONFIG_PATH.exists():
+        _ensure_feature_defaults()
         return
     seed = repo_root / "config.json"
     if CONFIG_PATH.resolve() != seed.resolve() and seed.exists():
@@ -78,6 +81,70 @@ def _bootstrap_data_dir() -> None:
             logger.info(f"Seeded persistent data dir with starter config -> {CONFIG_PATH}")
         except OSError as exc:
             logger.warning(f"Could not seed config into data dir: {exc}")
+    _ensure_feature_defaults()
+
+
+def _ensure_feature_defaults() -> None:
+    """
+    Back-fill newer tool flags into an older persisted config.json.
+
+    A data disk seeded by an earlier release may lack ``tools.browser`` /
+    ``tools.documents`` / ``tools.web_search``.  Missing keys mean "not
+    configured yet", so enable them; keys that exist are left untouched
+    (respecting an explicit user choice).  Atomic, non-fatal.
+    """
+    if not CONFIG_PATH.exists():
+        return
+    try:
+        data = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        logger.warning(f"Could not read config for migration: {exc}")
+        return
+    if not isinstance(data, dict):
+        return
+
+    tools = data.get("tools")
+    if not isinstance(tools, dict):
+        tools = {}
+    keys = ("web_search", "browser", "documents")
+
+    # One-time migration: earlier releases shipped these flags off, so a
+    # persisted config on a data disk can keep link/file reading disabled even
+    # after upgrading. Enable them exactly once, then respect later choices.
+    # The sentinel makes the migration idempotent and user-overridable.
+    changed = False
+    if not data.get("_tools_ingest_migrated"):
+        for key in keys:
+            tools[key] = True
+        data["_tools_ingest_migrated"] = True
+        changed = True
+        logger.info(
+            "One-time migration: enabled web_search/browser/documents. "
+            "Set them false in config.json to disable after this boot."
+        )
+    else:
+        for key in keys:
+            if key not in tools:
+                tools[key] = True
+                changed = True
+    if not changed:
+        return
+
+    data["tools"] = tools
+    tmp = CONFIG_PATH.with_suffix(".json.tmp")
+    try:
+        tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+        tmp.replace(CONFIG_PATH)
+        logger.info(
+            "Migrated config.json: enabled missing tool flags "
+            "(web_search/browser/documents)."
+        )
+    except OSError as exc:
+        logger.warning(f"Could not migrate config.json: {exc}")
+        try:
+            tmp.unlink(missing_ok=True)
+        except OSError:
+            pass
 
 
 async def startup_async() -> Config:

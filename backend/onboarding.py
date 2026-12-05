@@ -80,7 +80,9 @@ def _provider_names() -> List[str]:
 
 
 def _persona_names() -> List[str]:
-    return list(PERSONA_PRESETS.keys())
+    # Shapeshifter needs a log-derived profile, so it is offered via
+    # /persona shapeshifter + /shapeshift rather than in first-run setup.
+    return [name for name in PERSONA_PRESETS if name != "shapeshifter"]
 
 
 def _persona_label(name: str) -> str:

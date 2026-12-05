@@ -17,6 +17,7 @@ import re
 
 from pathlib import Path
 from datetime import datetime, timedelta
+from typing import Optional
 
 from backend.config import Config, save_provider_runtime_state
 from backend.providers.base import Message, ChatCompletion
@@ -51,10 +52,12 @@ from backend.db import (
 )
 from backend.context import ContextEngine, ContextLayer, DEFAULT_USER
 from backend.ingest import (
+    DOC_EXTENSIONS,
     build_external_context,
     extract_urls,
     fetch_url,
     read_document,
+    resolve_allowed_path,
     web_search as duckduckgo_search,
 )
 from backend.proactive import ProactiveEngine
@@ -508,7 +511,9 @@ async def _handle_incoming_message(msg: IncomingMessage) -> str:
     try:
         await note_proactive_contact(msg.platform, msg.conversation_id, msg.user_id)
         result = await handle_message(
-            msg.content, msg.user_id, msg.conversation_id, platform=msg.platform
+            msg.content, msg.user_id, msg.conversation_id,
+            platform=msg.platform,
+            attachments=getattr(msg, "attachments", None),
         )
         content = result.get("content", "") if isinstance(result, dict) else str(result)
 
@@ -1255,6 +1260,7 @@ def handle_persona_command(text: str) -> tuple[bool, dict]:
             "active": info["active"],
             "presets": info["presets"],
             "custom_set": info["custom_set"],
+            "shapeshift_set": info.get("shapeshift_set", False),
             "content": (
                 f"Active persona: {info['active']}. "
                 f"Available: {', '.join(info['presets'])}"
@@ -1294,7 +1300,16 @@ def handle_persona_command(text: str) -> tuple[bool, dict]:
         return (True, {
             "command": "persona", "ok": True,
             "active": mgr.get_active_name(),
-            "content": f"Persona switched → {mgr.get_active_name()}",
+            "content": (
+                f"Persona switched → {mgr.get_active_name()}"
+                + (
+                    " — no shapeshift profile yet. Send "
+                    "/shapeshift <path-to-json> to learn a voice."
+                    if preset == "shapeshifter"
+                    and not mgr.get_shapeshift_text().strip()
+                    else ""
+                )
+            ),
         })
 
     # Anything else → treat the whole remainder as a custom persona prompt.
@@ -1307,6 +1322,209 @@ def handle_persona_command(text: str) -> tuple[bool, dict]:
         "command": "persona", "ok": True, "active": "custom",
         "content": f"Persona set to custom: {preview}",
     })
+
+
+# ── Shapeshifter: derive a persona from a JSON/JSONL conversation log ─────────
+
+_SHAPESHIFT_MAX_LOG_CHARS = 200_000
+_SHAPESHIFT_PROMPT_LOG_CHARS = 60_000
+
+
+def _looks_like_json_logs(raw: str) -> bool:
+    """Accept a JSON document or a JSONL stream (one JSON value per line)."""
+    text = (raw or "").strip()
+    if not text:
+        return False
+    try:
+        json.loads(text)
+        return True
+    except ValueError:
+        pass
+    found = False
+    for line in text.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            json.loads(line)
+        except ValueError:
+            return False
+        found = True
+    return found
+
+
+def _load_shapeshift_logs(arg: str) -> tuple[str, str]:
+    """Return ``(logs_text, error)`` from inline JSON or a readable path."""
+    arg = (arg or "").strip()
+    if not arg:
+        return "", "No conversation log provided."
+    if arg[0] in "{[":
+        raw = arg
+    else:
+        resolved = resolve_allowed_path(arg, _allowed_roots())
+        if resolved is None:
+            return "", f"path not permitted: {arg}"
+        if not resolved.is_file():
+            return "", f"file not found: {arg}"
+        try:
+            raw = resolved.read_text(encoding="utf-8", errors="replace")
+        except OSError as exc:
+            return "", f"could not read {arg}: {exc}"
+    if len(raw) > _SHAPESHIFT_MAX_LOG_CHARS:
+        raw = raw[:_SHAPESHIFT_MAX_LOG_CHARS]
+    return raw, ""
+
+
+async def shapeshift_from_logs(
+    logs_text: str,
+    target: str = "",
+    activate: bool = True,
+) -> dict:
+    """
+    Analyse a conversation log and derive a reusable voice profile.
+
+    The log is sent to the active provider for analysis (privacy trade-off);
+    only the derived profile is stored in config.json.  Never logs the content.
+    """
+    raw = (logs_text or "").strip()
+    if not raw:
+        return {"command": "shapeshift", "ok": False,
+                "error": "No conversation log provided."}
+    if len(raw) > _SHAPESHIFT_MAX_LOG_CHARS:
+        raw = raw[:_SHAPESHIFT_MAX_LOG_CHARS]
+    if not _looks_like_json_logs(raw):
+        return {
+            "command": "shapeshift", "ok": False,
+            "error": (
+                "The log must be JSON or JSONL (one JSON value per line). "
+                "Export the chat as JSON and try again."
+            ),
+        }
+
+    target = (target or "").strip()
+    target_line = (
+        f"Target speaker: {target}"
+        if target
+        else "Target speaker: infer the dominant real human voice in the log "
+        "(ignore the AI/assistant side)."
+    )
+    prompt_logs = raw[:_SHAPESHIFT_PROMPT_LOG_CHARS]
+    if len(raw) > _SHAPESHIFT_PROMPT_LOG_CHARS:
+        prompt_logs += "\n...[log truncated for analysis]"
+
+    prompt = (
+        "You are a forensic voice profiler. Analyse the conversation log below "
+        "and produce a compact, high-signal SHAPESHIFT PROFILE that another AI "
+        "can use to reply convincingly as that person.\n\n"
+        f"{target_line}\n\n"
+        "Rules:\n"
+        "- Base every claim on evidence in the log. Do not invent biography.\n"
+        "- Capture vocabulary, sentence length, punctuation, capitalisation, "
+        "emoji/emote habits, slang, profanity level, humour, formality, and "
+        "recurring phrases.\n"
+        "- Include 5-10 SHORT verbatim signature phrases (one line each).\n"
+        "- Redact any secrets, API keys, emails, phone numbers, addresses, or "
+        "other PII as [REDACTED].\n"
+        "- Output ONLY markdown using these exact headings, in this order:\n"
+        "## Identity\n## Voice & Tone\n## Vocabulary & Slang\n"
+        "## Syntax & Rhythm\n## Humour & Emotes\n## Signature Phrases\n"
+        "## Do / Don't\n\n"
+        "CONVERSATION LOG:\n"
+        f"{prompt_logs}"
+    )
+
+    try:
+        completion, route_info = await route_chat(
+            [Message(role="user", content=prompt)],
+            temperature=0.2,
+            max_tokens=1200,
+        )
+    except ProviderError as exc:
+        logger.warning(f"[SHAPESHIFT] provider failure: {exc}")
+        return {
+            "command": "shapeshift", "ok": False,
+            "error": f"Could not analyse the log: {exc}",
+        }
+    except Exception as exc:  # noqa: BLE001
+        logger.exception(f"[SHAPESHIFT] unexpected failure: {exc}")
+        return {
+            "command": "shapeshift", "ok": False,
+            "error": f"Could not analyse the log: {exc}",
+        }
+
+    profile = (completion.content or "").strip()
+    if not profile:
+        return {
+            "command": "shapeshift", "ok": False,
+            "error": "The model returned an empty profile. Try a larger log.",
+        }
+
+    mgr = get_persona_manager()
+    try:
+        mgr.set_shapeshift(profile, activate=activate)
+    except Exception as exc:  # noqa: BLE001
+        return {"command": "shapeshift", "ok": False, "error": str(exc)}
+
+    preview = profile[:600] + ("…" if len(profile) > 600 else "")
+    route_info = route_info or {}
+    return {
+        "command": "shapeshift",
+        "ok": True,
+        "active": mgr.get_active_name(),
+        "target": target or "inferred",
+        "chars": len(profile),
+        "profile": profile,
+        "model": completion.model,
+        "provider": completion.provider,
+        "route": route_info,
+        "content": (
+            f"Shapeshift profile derived ({len(profile)} chars) and "
+            f"{'activated' if activate else 'saved'}. The log was sent to "
+            f"{completion.provider or 'the provider'}/"
+            f"{completion.model or 'model'} for analysis; only the profile is "
+            f"stored locally.\n\n{preview}"
+        ),
+    }
+
+
+async def handle_shapeshift_command(text: str) -> tuple[bool, dict]:
+    """
+    /shapeshift <path-to-json|jsonl> [--as <name>]
+    /shapeshift <inline JSON>         [--as <name>]
+
+    Derives a voice profile from a conversation log and activates the
+    Shapeshifter persona.  Returns (matched, response).
+    """
+    t = (text or "").strip()
+    if not (t == "/shapeshift" or t.startswith("/shapeshift ")):
+        return (False, {})
+
+    arg = t[len("/shapeshift"):].strip()
+    if not arg:
+        mgr = get_persona_manager()
+        has_profile = bool(mgr.get_shapeshift_text().strip())
+        return (True, {
+            "command": "shapeshift", "ok": True,
+            "active": mgr.get_active_name(),
+            "shapeshift_set": has_profile,
+            "content": (
+                "Usage: /shapeshift <path-to-json|jsonl> [--as <name>]\n"
+                "Or paste inline JSON after the command.\n"
+                f"Profile set: {has_profile}"
+            ),
+        })
+
+    target = ""
+    if "--as" in arg:
+        arg, _, target = arg.partition("--as")
+        target = target.strip().strip("\"'")
+        arg = arg.strip()
+
+    logs, error = _load_shapeshift_logs(arg)
+    if error:
+        return (True, {"command": "shapeshift", "ok": False, "error": error,
+                       "content": f"Shapeshift failed: {error}"})
+    return (True, await shapeshift_from_logs(logs, target=target))
 
 
 # In-progress skill-maker wizard sessions, keyed by (user_id, conversation_id).
@@ -1618,11 +1836,13 @@ def _looks_like_current_info(text: str) -> bool:
     return bool(_CURRENT_INFO_RE.search(text or ""))
 
 
-async def _gather_external_context(text: str) -> str:
+async def _gather_external_context(
+    text: str, attachments: Optional[list] = None
+) -> str:
     """
-    Fetch anything the user referenced (links / documents) and, when the query
-    is clearly about current events, run a light web search.  Returns a compact
-    context block or an empty string.
+    Fetch anything the user referenced (links / documents / explicit
+    attachments) and, when the query is clearly about current events, run a
+    light web search.  Returns a compact context block or an empty string.
     """
     if not (_browse_enabled or _documents_enabled or _web_search_enabled):
         return ""
@@ -1635,6 +1855,7 @@ async def _gather_external_context(text: str) -> str:
                 fetch_links=_browse_enabled,
                 read_docs=_documents_enabled,
                 allowed_roots=_allowed_roots(),
+                extra_paths=attachments or None,
                 total_max_chars=8000,
             )
             if block:
@@ -1734,6 +1955,30 @@ def maybe_extract_natural_reminder(text: str) -> tuple[str, str] | None:
     if when and not when.lower().startswith("in") and re.match(r"^\d", when):
         when = when
     return when, content
+
+
+def handle_tools_command(text: str) -> tuple[bool, dict]:
+    """`/tools` — show what link/file ingestion is currently enabled."""
+    t = (text or "").strip()
+    if t not in ("/tools", "/tools status"):
+        return (False, {})
+    roots = [str(p) for p in _allowed_roots()]
+    lines = [
+        f"Web search: {'on' if _web_search_enabled else 'off'}",
+        f"Link browsing: {'on' if _browse_enabled else 'off'}",
+        f"File reading: {'on' if _documents_enabled else 'off'}",
+        f"Allowed paths: {', '.join(roots)}",
+        f"Supported files: {', '.join(sorted(DOC_EXTENSIONS))}",
+    ]
+    return (True, {
+        "command": "tools",
+        "ok": True,
+        "web_search": _web_search_enabled,
+        "browser": _browse_enabled,
+        "documents": _documents_enabled,
+        "allowed_paths": roots,
+        "content": "\n".join(lines),
+    })
 
 
 async def handle_ingest_command(text: str) -> tuple[bool, dict]:
@@ -1871,13 +2116,18 @@ async def handle_reminder_command(
     return (False, {})
 
 
-async def run_chat(text: str, user_id: str, conversation_id: str) -> dict:
+async def run_chat(
+    text: str,
+    user_id: str,
+    conversation_id: str,
+    attachments: Optional[list] = None,
+) -> dict:
     """Normal chat path: build prompt → route → persist. Provider errors are
     returned as an actionable reply; other failures still raise."""
     _metrics = get_metrics_registry()
     # Active skills are loaded automatically by the Prompt Builder.
     skill_instructions = await _combine_skill_prompts()
-    extra_context = await _gather_external_context(text)
+    extra_context = await _gather_external_context(text, attachments)
     enriched_prompt = await build_prompt(
         user_id, conversation_id, text,
         skill_instructions=skill_instructions,
@@ -1923,12 +2173,18 @@ async def run_chat(text: str, user_id: str, conversation_id: str) -> dict:
     }
 
 
-async def run_skill(skill: dict, text: str, user_id: str, conversation_id: str) -> dict:
+async def run_skill(
+    skill: dict,
+    text: str,
+    user_id: str,
+    conversation_id: str,
+    attachments: Optional[list] = None,
+) -> dict:
     """Skill-invocation path: inject skill instructions, then route + persist."""
     _metrics = get_metrics_registry()
     # Active skills + the invoked skill's own prompt (de-duplicated).
     skill_instructions = await _combine_skill_prompts(skill.get("name"))
-    extra_context = await _gather_external_context(text)
+    extra_context = await _gather_external_context(text, attachments)
     enriched_prompt = await build_prompt(
         user_id, conversation_id, text,
         skill_instructions=skill_instructions,
@@ -1985,6 +2241,7 @@ async def handle_message(
     user_id: str,
     conversation_id: str,
     platform: str = "",
+    attachments: Optional[list] = None,
 ) -> dict:
     """
     THE single runtime entry point for every interface.
@@ -2015,6 +2272,11 @@ async def handle_message(
     if matched:
         return _command_response(cmd)
 
+    # 1b. Tool/ingest status.
+    matched, cmd = handle_tools_command(text)
+    if matched:
+        return cmd
+
     # 2. Persona command.
     matched, cmd = handle_persona_command(text)
     if matched:
@@ -2031,7 +2293,12 @@ async def handle_message(
     if imatched:
         return icmd
 
-    # 3c. Reminder commands (/remind, /reminders, /proactive) + natural phrasing.
+    # 3c. Shapeshifter command (/shapeshift <log>).
+    smatched, scmd = await handle_shapeshift_command(text)
+    if smatched:
+        return scmd
+
+    # 3d. Reminder commands (/remind, /reminders, /proactive) + natural phrasing.
     rmatched, rcmd = await handle_reminder_command(
         text, user_id, conversation_id, platform
     )
@@ -2075,10 +2342,10 @@ async def handle_message(
     # 7. Skill invocation (any stored skill via /<name>).
     skill = await match_skill_invocation(text)
     if skill:
-        return await run_skill(skill, text, user_id, conversation_id)
+        return await run_skill(skill, text, user_id, conversation_id, attachments)
 
     # 8. Normal chat.
-    return await run_chat(text, user_id, conversation_id)
+    return await run_chat(text, user_id, conversation_id, attachments)
 
 
 # ── Lifecycle start / stop ────────────────────────────────────────────────────
@@ -2169,6 +2436,7 @@ __all__ = [
     "get_proactive_status",
     "note_proactive_contact",
     "handle_ingest_command",
+    "handle_tools_command",
     "handle_reminder_command",
     "create_reminder",
     "chat",
@@ -2198,6 +2466,8 @@ __all__ = [
     "get_active_persona_text",
     "get_skill_manager",
     "handle_persona_command",
+    "handle_shapeshift_command",
+    "shapeshift_from_logs",
     "handle_skill_maker_command",
     "handle_skill_maker_step",
     "handle_skill_management_command",

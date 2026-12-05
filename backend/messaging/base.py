@@ -4,7 +4,7 @@ Base messaging interface for ATHENA.
 
 from abc import ABC, abstractmethod
 from typing import Optional, List, Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass
@@ -15,6 +15,7 @@ class IncomingMessage:
     content: str
     platform: str
     metadata: dict
+    attachments: List[str] = field(default_factory=list)
 
 
 @dataclass

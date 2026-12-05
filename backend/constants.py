@@ -38,6 +38,7 @@ CONFIG_PATH: Path = BASE_DIR / "config.json"
 ENV_PATH: Path = BASE_DIR / ".env"
 SECRETS_PATH: Path = BASE_DIR / ".secrets.env"   # persistent secrets store (never commit)
 LOG_DIR: Path = BASE_DIR / "logs"
+UPLOAD_DIR: Path = BASE_DIR / "uploads"          # inbound attachments (Telegram, API)
 
 # Log streams
 LOG_STREAMS = [

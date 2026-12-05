@@ -12,3 +12,6 @@ __pycache__/
 CHANGELOG.md
 # Runtime SQLite databases
 *.db
+
+# Inbound attachments (may contain user data — never commit)
+uploads/

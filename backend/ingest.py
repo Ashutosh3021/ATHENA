@@ -15,6 +15,7 @@ the prompt builder injects ahead of the user's message.
 """
 
 import asyncio
+import base64
 import csv
 import html
 import io
@@ -23,11 +24,11 @@ import json
 import re
 from pathlib import Path
 from typing import Iterable, List, Optional, Tuple
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 import httpx
 
-from backend.constants import BASE_DIR
+from backend.constants import BASE_DIR, UPLOAD_DIR
 from backend.logger import get_errors_logger
 
 logger = get_errors_logger(__name__)
@@ -35,15 +36,22 @@ logger = get_errors_logger(__name__)
 URL_RE = re.compile(r"https?://[^\s<>\"')]+", re.IGNORECASE)
 
 DOC_EXTENSIONS = {
-    ".txt", ".md", ".markdown", ".json", ".csv", ".tsv",
-    ".log", ".yaml", ".yml", ".ini", ".cfg", ".py",
+    ".txt", ".md", ".markdown", ".json", ".jsonl", ".ndjson", ".csv", ".tsv",
+    ".log", ".yaml", ".yml", ".ini", ".cfg", ".py", ".html", ".htm", ".xml",
 }
 
 # A token that looks like a file path ending in a supported document suffix.
 DOC_PATH_RE = re.compile(
     r"(?:[A-Za-z]:[\\/][^\s\"'<>]+|\.{1,2}[\\/][^\s\"'<>]+|"
-    r"[A-Za-z0-9_.\-\\/]+\.(?:txt|md|markdown|json|csv|tsv|log|yaml|yml|ini|cfg|py))",
+    r"[A-Za-z0-9_.\-\\/]+\.(?:txt|md|markdown|json|jsonl|ndjson|csv|tsv|log|"
+    r"yaml|yml|ini|cfg|py|html|htm|xml))",
     re.IGNORECASE,
+)
+
+# A realistic browser UA gets past more bot filters than a custom app UA.
+_BROWSER_UA = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
 )
 
 DEFAULT_MAX_CHARS = 6000
@@ -118,11 +126,12 @@ async def fetch_url(url: str, max_chars: int = DEFAULT_MAX_CHARS, timeout: float
         raise ValueError("Refusing to fetch a private or loopback address")
 
     headers = {
-        "User-Agent": (
-            "Mozilla/5.0 (compatible; ATHENA/1.0; +https://github.com/) "
-            "AppleWebKit/537.36"
+        "User-Agent": _BROWSER_UA,
+        "Accept": (
+            "text/html,application/xhtml+xml,application/xml;q=0.9,"
+            "application/json;q=0.8,text/plain;q=0.7,*/*;q=0.5"
         ),
-        "Accept": "text/html,application/xhtml+xml,application/json,text/plain,*/*",
+        "Accept-Language": "en-US,en;q=0.9",
     }
     async with httpx.AsyncClient(
         timeout=timeout, follow_redirects=True, headers=headers
@@ -153,14 +162,33 @@ def _resolve_allowed(path: Path, allowed_roots: Iterable[Path]) -> Optional[Path
         resolved = path.expanduser().resolve()
     except (OSError, RuntimeError):
         return None
-    candidates = [BASE_DIR.resolve()] + [p.resolve() for p in allowed_roots]
-    for root in candidates:
+
+    roots: List[Path] = []
+    for raw in [BASE_DIR, UPLOAD_DIR, *allowed_roots]:
+        root = Path(raw).expanduser()
+        if not root.is_absolute():
+            # Relative allowed paths in config.json are relative to the data
+            # dir (BASE_DIR), not the process CWD — which differs on Render.
+            root = BASE_DIR / root
+        try:
+            roots.append(root.resolve())
+        except (OSError, RuntimeError):
+            continue
+
+    for root in roots:
         try:
             resolved.relative_to(root)
             return resolved
         except ValueError:
             continue
     return None
+
+
+def resolve_allowed_path(
+    path: str, allowed_roots: Optional[Iterable[Path]] = None
+) -> Optional[Path]:
+    """Resolve ``path`` if it lives inside an allowed root, else ``None``."""
+    return _resolve_allowed(Path(path), list(allowed_roots or []))
 
 
 def extract_doc_paths(text: str) -> List[str]:
@@ -207,6 +235,20 @@ def read_document(
             text = json.dumps(json.loads(raw), indent=2, ensure_ascii=False)
         except ValueError:
             text = raw
+    elif ext in (".jsonl", ".ndjson"):
+        # Chat-log friendly: pretty-print each JSON object on its own block.
+        lines = []
+        for line in raw.splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                lines.append(json.dumps(json.loads(line), ensure_ascii=False))
+            except ValueError:
+                lines.append(line)
+        text = "\n".join(lines)
+    elif ext in (".html", ".htm", ".xml"):
+        text = html_to_text(raw)
     elif ext in (".csv", ".tsv"):
         text = _summarise_delimited(raw, "\t" if ext == ".tsv" else ",")
     else:
@@ -248,11 +290,16 @@ async def build_external_context(
     fetch_links: bool = True,
     read_docs: bool = True,
     allowed_roots: Optional[Iterable[Path]] = None,
+    extra_paths: Optional[Iterable[str]] = None,
     per_item_max_chars: int = 4000,
     total_max_chars: int = 8000,
 ) -> Tuple[str, List[str]]:
     """
     Build a context block from any URLs and document paths in ``text``.
+
+    ``extra_paths`` lets an interface pass attachments (e.g. a Telegram
+    document already downloaded to disk) explicitly, without relying on the
+    path surviving inside the message text.
 
     Returns ``(context_block, notes)``. ``context_block`` is empty when there
     is nothing to attach. ``notes`` describes what was ingested or skipped so
@@ -283,7 +330,12 @@ async def build_external_context(
                     notes.append(f"fetched {url}")
 
     if read_docs:
-        for candidate in extract_doc_paths(text)[:3]:
+        candidates: List[str] = []
+        for path in list(extra_paths or []) + extract_doc_paths(text):
+            candidate = str(path or "").strip().strip("\"'")
+            if candidate and candidate not in candidates:
+                candidates.append(candidate)
+        for candidate in candidates[:6]:
             if remaining <= 0:
                 break
             body, error = read_document(
@@ -308,17 +360,60 @@ async def build_external_context(
     return header + "\n\n" + "\n\n".join(sections), notes
 
 
-async def web_search(query: str, max_results: int = 5) -> str:
-    """
-    Lightweight web search via the DuckDuckGo instant-answer endpoint.
-
-    Returns a short text block. This is best-effort: the endpoint returns
-    definitions and related topics, not a full result page.
-    """
-    if not query or not query.strip():
+def _decode_redirect_url(href: str) -> str:
+    """Unwrap Bing's ``/ck/a?...&u=a1<base64>`` redirect links."""
+    if not href:
         return ""
+    if "bing.com/ck/a" not in href:
+        return href
     try:
-        async with httpx.AsyncClient(timeout=15, follow_redirects=True) as client:
+        token = (parse_qs(urlparse(href).query).get("u") or [""])[0]
+        if token.startswith("a1"):
+            token = token[2:]
+        token += "=" * (-len(token) % 4)
+        return base64.urlsafe_b64decode(token).decode("utf-8", "replace")
+    except Exception:  # noqa: BLE001 - keep the raw href on failure
+        return href
+
+
+_BING_BLOCK_RE = re.compile(
+    r'<li[^>]+class="[^"]*\bb_algo\b[^"]*"[^>]*>(.*?)</li>',
+    re.IGNORECASE | re.DOTALL,
+)
+_BING_LINK_RE = re.compile(
+    r'<h2[^>]*>\s*<a[^>]*href="([^"]+)"[^>]*>(.*?)</a>',
+    re.IGNORECASE | re.DOTALL,
+)
+_BING_SNIPPET_RE = re.compile(
+    r'<p[^>]*>(.*?)</p>', re.IGNORECASE | re.DOTALL
+)
+
+
+def _parse_bing_results(raw_html: str, max_results: int) -> List[Tuple[str, str, str]]:
+    """Return ``[(title, url, snippet), ...]`` from a Bing results page."""
+    results: List[Tuple[str, str, str]] = []
+    for block in _BING_BLOCK_RE.findall(raw_html or ""):
+        link = _BING_LINK_RE.search(block)
+        if not link:
+            continue
+        url = _decode_redirect_url(html.unescape(link.group(1)))
+        title = html_to_text(link.group(2))
+        snippet_match = _BING_SNIPPET_RE.search(block)
+        snippet = html_to_text(snippet_match.group(1)) if snippet_match else ""
+        if not url.lower().startswith("http") or not title:
+            continue
+        results.append((title, url, snippet))
+        if len(results) >= max_results:
+            break
+    return results
+
+
+async def _duckduckgo_instant(query: str, max_results: int) -> str:
+    """Fallback: DuckDuckGo instant-answer API (definitions/related topics)."""
+    try:
+        async with httpx.AsyncClient(
+            timeout=15, follow_redirects=True, headers={"User-Agent": _BROWSER_UA}
+        ) as client:
             response = await client.get(
                 "https://api.duckduckgo.com/",
                 params={
@@ -327,12 +422,11 @@ async def web_search(query: str, max_results: int = 5) -> str:
                     "no_html": 1,
                     "skip_disambig": 1,
                 },
-                headers={"User-Agent": "ATHENA/1.0"},
             )
             response.raise_for_status()
             data = response.json()
     except Exception as exc:  # noqa: BLE001
-        logger.warning(f"web_search failed: {exc}")
+        logger.warning(f"web_search (ddg fallback) failed: {exc}")
         return ""
 
     lines: List[str] = []
@@ -352,4 +446,47 @@ async def web_search(query: str, max_results: int = 5) -> str:
                 lines.append(f"- {text}" + (f" ({url})" if url else ""))
             if len(lines) >= max_results + 2:
                 break
+    return "\n".join(lines).strip()
+
+
+async def web_search(query: str, max_results: int = 5) -> str:
+    """
+    Search the web via Bing's HTML results, with a DuckDuckGo fallback.
+
+    Returns a short, numbered text block (title / url / snippet). Best-effort:
+    an empty string means nothing usable was found.
+    """
+    if not query or not query.strip():
+        return ""
+    query = query.strip()
+
+    headers = {
+        "User-Agent": _BROWSER_UA,
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+    }
+    try:
+        async with httpx.AsyncClient(
+            timeout=20, follow_redirects=True, headers=headers
+        ) as client:
+            response = await client.get(
+                "https://www.bing.com/search",
+                params={"q": query, "count": max_results, "setlang": "en"},
+            )
+            response.raise_for_status()
+            raw_html = response.text
+    except Exception as exc:  # noqa: BLE001
+        logger.warning(f"web_search (bing) failed: {exc}")
+        return await _duckduckgo_instant(query, max_results)
+
+    parsed = _parse_bing_results(raw_html, max_results)
+    if not parsed:
+        return await _duckduckgo_instant(query, max_results)
+
+    lines: List[str] = []
+    for idx, (title, url, snippet) in enumerate(parsed, start=1):
+        lines.append(f"{idx}. {title}")
+        lines.append(f"   {url}")
+        if snippet:
+            lines.append(f"   {snippet}")
     return "\n".join(lines).strip()
