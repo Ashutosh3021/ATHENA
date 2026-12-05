@@ -80,9 +80,7 @@ def _provider_names() -> List[str]:
 
 
 def _persona_names() -> List[str]:
-    # Shapeshifter needs a log-derived profile, so it is offered via
-    # /persona shapeshifter + /shapeshift rather than in first-run setup.
-    return [name for name in PERSONA_PRESETS if name != "shapeshifter"]
+    return list(PERSONA_PRESETS.keys())
 
 
 def _persona_label(name: str) -> str:
@@ -156,6 +154,8 @@ def _persona_prompt() -> str:
         "Choose the assistant's personality:\n\n"
         f"{_numbered(names, _persona_label)}\n\n"
         "Reply with a number or the name.\n"
+        "Shapeshifter needs a JSON/JSONL chat log: choose it here, then send "
+        "/shapeshift <path> (or attach the file with caption /shapeshift).\n"
         "Type /custom to write your own, or /cancel to abort."
     )
 
@@ -314,6 +314,25 @@ async def _apply(user_id: str, conversation_id: str) -> Dict[str, object]:
         f"model={model} | persona={persona}"
     )
 
+    content = (
+        "Setup complete.\n\n"
+        f"Provider:    {PROVIDER_DISPLAY.get(provider, provider)}\n"
+        f"Model:       {model}\n"
+        f"Personality: {_persona_label(persona) if persona != 'custom' else 'custom'}\n\n"
+        "Send a message to start chatting, or /setup to reconfigure."
+    )
+    if persona == "shapeshifter":
+        content = (
+            "Setup complete.\n\n"
+            f"Provider:    {PROVIDER_DISPLAY.get(provider, provider)}\n"
+            f"Model:       {model}\n"
+            "Personality: Shapeshifter (no profile loaded yet)\n\n"
+            "Send a JSON/JSONL chat log to learn the voice:\n"
+            "  /shapeshift <path-to-log>\n"
+            "Or attach the file in Telegram with the caption /shapeshift.\n"
+            "Until then, replies will stay in a neutral voice."
+        )
+
     return {
         "command": "setup",
         "ok": True,
@@ -321,13 +340,7 @@ async def _apply(user_id: str, conversation_id: str) -> Dict[str, object]:
         "provider": provider,
         "model": model,
         "persona": persona,
-        "content": (
-            "Setup complete.\n\n"
-            f"Provider:    {PROVIDER_DISPLAY.get(provider, provider)}\n"
-            f"Model:       {model}\n"
-            f"Personality: {_persona_label(persona) if persona != 'custom' else 'custom'}\n\n"
-            "Send a message to start chatting, or /setup to reconfigure."
-        ),
+        "content": content,
     }
 
 
